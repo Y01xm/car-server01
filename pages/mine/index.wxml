@@ -1,0 +1,114 @@
+<view class="mine-page">
+  <view class="profile-card">
+    <view class="profile-glow"></view>
+    <view class="profile-top">
+      <view class="avatar">春</view>
+      <view class="profile-copy">
+        <text class="profile-eyebrow">MY GARAGE</text>
+        <text class="profile-name">{{displayName}}</text>
+        <text class="profile-phone" wx:if="{{phoneMask}}">{{phoneMask}}</text>
+        <text class="profile-phone" wx:else>预约后自动记住联系方式</text>
+      </view>
+      <view class="profile-badge">车主</view>
+    </view>
+
+    <view class="profile-stats">
+      <view class="profile-stat" bindtap="goRecords">
+        <text class="profile-stat-num">{{stats.service}}</text>
+        <text class="profile-stat-label">服务预约</text>
+      </view>
+      <view class="profile-stat-line"></view>
+      <view class="profile-stat" bindtap="goRecords">
+        <text class="profile-stat-num">{{stats.product}}</text>
+        <text class="profile-stat-label">用品留货</text>
+      </view>
+      <view class="profile-stat-line"></view>
+      <view class="profile-stat" bindtap="goReminders">
+        <text class="profile-stat-num">{{stats.reminders}}</text>
+        <text class="profile-stat-label">年度提醒</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="quick-grid">
+    <view class="quick-card" bindtap="goRecords" hover-class="quick-card--hover">
+      <view class="quick-icon tone-amber">记</view>
+      <text class="quick-title">我的记录</text>
+      <text class="quick-desc">预约 / 留货</text>
+    </view>
+    <view class="quick-card" bindtap="goReminders" hover-class="quick-card--hover">
+      <view class="quick-icon tone-green">铃</view>
+      <text class="quick-title">到期提醒</text>
+      <text class="quick-desc">{{stats.due ? stats.due + ' 项临近' : '按年提醒'}}</text>
+      <text class="quick-badge" wx:if="{{stats.due}}">{{stats.due}}</text>
+    </view>
+    <view class="quick-card" bindtap="goServices" hover-class="quick-card--hover">
+      <view class="quick-icon tone-blue">养</view>
+      <text class="quick-title">预约服务</text>
+      <text class="quick-desc">年检 / 维保</text>
+    </view>
+    <view class="quick-card" bindtap="callShop" hover-class="quick-card--hover">
+      <view class="quick-icon tone-purple">电</view>
+      <text class="quick-title">联系门店</text>
+      <text class="quick-desc">王师傅</text>
+    </view>
+  </view>
+
+  <view class="section-head">
+    <view>
+      <text class="section-title">我的服务</text>
+      <text class="section-sub">记录与提醒都在这里</text>
+    </view>
+  </view>
+
+  <view class="menu-card">
+    <view class="menu-item" bindtap="goRecords" hover-class="menu-item--hover">
+      <view class="menu-icon tone-amber">记</view>
+      <view class="menu-copy">
+        <text class="menu-title">全部记录</text>
+        <text class="menu-desc">查看服务进度与历史留货</text>
+      </view>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="menu-item" bindtap="goReminders" hover-class="menu-item--hover">
+      <view class="menu-icon tone-green">铃</view>
+      <view class="menu-copy">
+        <text class="menu-title">到期提醒</text>
+        <text class="menu-desc">年检、维保的下一次时间</text>
+      </view>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="menu-item" bindtap="callShop" hover-class="menu-item--hover">
+      <view class="menu-icon tone-blue">电</view>
+      <view class="menu-copy">
+        <text class="menu-title">联系门店</text>
+        <text class="menu-desc">{{brand.contact}} · {{brand.phone}}</text>
+      </view>
+      <text class="menu-arrow">›</text>
+    </view>
+  </view>
+
+  <view class="brand-card">
+    <text class="brand-eyebrow">SINCE 2026 · CHUNLAI</text>
+    <text class="brand-title">{{brand.name}}</text>
+    <text class="brand-slogan">{{brand.slogan}}</text>
+    <text class="brand-desc">年检、维保、买卖、报废，一辆车的事，一次说清。服务完成后按年提醒，做您身边长期的用车管家。</text>
+    <view class="brand-contact" bindtap="callShop">
+      <view>
+        <text class="brand-contact-phone">{{brand.phone}}</text>
+        <text class="brand-contact-landline">座机 {{brand.landline}}</text>
+      </view>
+      <text class="brand-contact-arrow">拨打 →</text>
+    </view>
+  </view>
+
+  <view class="admin-entry" bindtap="goAdmin">
+    <text>商家管理</text>
+    <text class="admin-entry-arrow">›</text>
+  </view>
+
+  <view class="mine-foot">
+    <text>{{modeLabel}} · v{{version}}</text>
+    <text class="mine-foot-sub">{{brand.name}} · 用心服务每一位车主</text>
+  </view>
+</view>

@@ -1,0 +1,93 @@
+<view class="success-page">
+  <view class="success-hero">
+    <view class="check-ring">
+      <view class="check-circle">✓</view>
+    </view>
+    <text class="success-title">{{type === 'service' ? '预约已提交' : '留货已提交'}}</text>
+    <text class="success-desc">{{type === 'service' ? '门店会尽快电话确认，请保持手机畅通' : '门店确认库存与价格后，会电话联系您'}}</text>
+    <view class="record-no" wx:if="{{recordNo}}">单号 · {{recordNo}}</view>
+  </view>
+
+  <view class="next-card" wx:if="{{record}}">
+    <view class="next-head">
+      <text class="next-title">接下来</text>
+      <text class="next-status">待门店确认</text>
+    </view>
+    <view class="next-steps">
+      <view class="next-step">
+        <view class="step-dot step-dot--done">1</view>
+        <text class="step-title">提交成功</text>
+        <text class="step-desc">信息已记录</text>
+      </view>
+      <view class="step-line"></view>
+      <view class="next-step">
+        <view class="step-dot">2</view>
+        <text class="step-title">电话确认</text>
+        <text class="step-desc">确认项目与时间</text>
+      </view>
+      <view class="step-line"></view>
+      <view class="next-step">
+        <view class="step-dot">3</view>
+        <text class="step-title">{{type === 'service' ? '服务完成' : '到店取货'}}</text>
+        <text class="step-desc">{{type === 'service' ? '记录与提醒' : '确认后取货'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="summary-card" wx:if="{{record}}">
+    <text class="summary-title">{{type === 'service' ? '预约信息' : '留货信息'}}</text>
+    <view class="summary-row" wx:if="{{type === 'service'}}">
+      <text class="summary-label">服务项目</text>
+      <text class="summary-value">{{record.serviceName || service.name}}</text>
+    </view>
+    <view class="summary-row" wx:if="{{type === 'product'}}">
+      <text class="summary-label">留货用品</text>
+      <text class="summary-value">{{record.productName}}</text>
+    </view>
+    <view class="summary-row" wx:if="{{type === 'product'}}">
+      <text class="summary-label">数量</text>
+      <text class="summary-value">{{record.qty}} 件</text>
+    </view>
+    <view class="summary-row" wx:if="{{type === 'service'}}">
+      <text class="summary-label">车辆</text>
+      <text class="summary-value">{{record.vehiclePlate}}{{record.vehicleModel ? ' · ' + record.vehicleModel : ''}}</text>
+    </view>
+    <view class="summary-row" wx:if="{{type === 'service'}}">
+      <text class="summary-label">预约日期</text>
+      <text class="summary-value">{{appointmentText}}</text>
+    </view>
+    <view class="summary-row">
+      <text class="summary-label">{{type === 'service' ? '服务方式' : '取货方式'}}</text>
+      <text class="summary-value">{{record.pickupModeText}}</text>
+    </view>
+    <view class="summary-row">
+      <text class="summary-label">联系人</text>
+      <text class="summary-value">{{record.customerName}} · {{record.phone}}</text>
+    </view>
+    <view class="summary-row" wx:if="{{type === 'product'}}">
+      <text class="summary-label">参考金额</text>
+      <text class="summary-value summary-value--price">¥{{record.amount}}</text>
+    </view>
+    <view class="summary-row" wx:if="{{record.remark}}">
+      <text class="summary-label">备注</text>
+      <text class="summary-value summary-value--remark">{{record.remark}}</text>
+    </view>
+  </view>
+
+  <view class="reminder-card" wx:if="{{type === 'service' && service && service.reminder}}">
+    <view class="reminder-icon">铃</view>
+    <view class="reminder-copy">
+      <text class="reminder-title">关于下次提醒</text>
+      <text class="reminder-desc">{{reminderText}}</text>
+    </view>
+  </view>
+
+  <view class="success-actions">
+    <button class="action-primary" bindtap="goRecords" hover-class="btn-hover">查看我的记录</button>
+    <view class="action-secondary" bindtap="goHome" hover-class="btn-hover">返回首页</view>
+  </view>
+
+  <view class="success-call" bindtap="callShop">
+    <text>有疑问？联系王师傅 {{brand.phone}}</text>
+  </view>
+</view>

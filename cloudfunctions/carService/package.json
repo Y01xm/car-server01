@@ -1,0 +1,9 @@
+{
+  "name": "carService",
+  "version": "1.0.0",
+  "description": "春来汽车服务：预约、留货、商家后台接口",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

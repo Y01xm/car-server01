@@ -1,0 +1,94 @@
+<view class="detail-page" wx:if="{{product}}">
+  <view class="visual tone-{{product.tone}}">
+    <text class="visual-eyebrow">CHUNLAI SELECT</text>
+    <text class="visual-char">{{product.char}}</text>
+    <view class="visual-meta">
+      <text class="visual-cat">{{product.cat}}</text>
+      <text class="visual-spec">{{product.spec}}</text>
+    </view>
+    <text class="visual-note">品类示意图 · 以实物为准</text>
+  </view>
+
+  <view class="sheet">
+    <view class="title-block">
+      <view class="tag-row">
+        <text class="detail-tag" wx:if="{{product.tag}}">{{product.tag}}</text>
+        <text class="detail-tag detail-tag--plain">门店自营</text>
+      </view>
+      <text class="detail-name">{{product.name}}</text>
+      <text class="detail-desc">{{product.desc}}</text>
+      <view class="price-row">
+        <view class="price">
+          <text class="price-yen">¥</text>
+          <text class="price-number">{{product.price}}</text>
+          <text class="price-unit">/{{product.unit}}</text>
+        </view>
+        <text class="price-tip">参考价 · 以门店确认为准</text>
+      </view>
+    </view>
+
+    <view class="promise-row">
+      <view class="promise-item">
+        <text class="promise-dot"></text>
+        <text>门店核验</text>
+      </view>
+      <view class="promise-item">
+        <text class="promise-dot"></text>
+        <text>到店自取</text>
+      </view>
+      <view class="promise-item">
+        <text class="promise-dot"></text>
+        <text>可送上门</text>
+      </view>
+    </view>
+
+    <view class="content-block">
+      <text class="block-title">用品说明</text>
+      <view class="point-list">
+        <view class="point-item" wx:for="{{product.points}}" wx:key="*this">
+          <text class="point-index">0{{index + 1}}</text>
+          <text class="point-text">{{item}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="content-block">
+      <text class="block-title">购买流程</text>
+      <view class="flow-row">
+        <view class="flow-item">
+          <view class="flow-icon">选</view>
+          <text>选好用品</text>
+        </view>
+        <text class="flow-arrow">→</text>
+        <view class="flow-item">
+          <view class="flow-icon">留</view>
+          <text>提交留货</text>
+        </view>
+        <text class="flow-arrow">→</text>
+        <view class="flow-item">
+          <view class="flow-icon">取</view>
+          <text>门店确认</text>
+        </view>
+      </view>
+      <text class="flow-note">提交后门店会电话确认车型、库存和最终价格，确认无误再取货。</text>
+    </view>
+
+    <view class="notice-box">
+      <text class="notice-title">温馨提示</text>
+      <text class="notice-text">本小程序暂不支持在线支付。商品价格、安装费用以门店当面确认为准；如需安装，请提前和门店约好时间。</text>
+    </view>
+
+    <view class="detail-footer">
+      <text>{{brand.name}} · {{brand.contact}}</text>
+      <text class="detail-footer-sub">{{brand.phone}}</text>
+    </view>
+  </view>
+
+  <view class="bottom-bar">
+    <view class="bottom-call" bindtap="callShop" hover-class="btn-hover">
+      <text class="bottom-call-icon">☎</text>
+      <text>电话</text>
+    </view>
+    <button class="bottom-buy" bindtap="goOrder" hover-class="btn-hover">提交留货</button>
+  </view>
+</view>

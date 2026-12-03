@@ -1,0 +1,57 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/products/index",
+    "pages/services/index",
+    "pages/mine/index",
+    "pages/product-detail/index",
+    "pages/product-order/index",
+    "pages/booking/index",
+    "pages/success/index",
+    "pages/records/index",
+    "pages/reminders/index",
+    "pages/admin/index"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#171C23",
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "春来汽车服务",
+    "backgroundColor": "#F4F1EB",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#8A8F96",
+    "selectedColor": "#D95D39",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "首页",
+        "iconPath": "assets/tab/home.png",
+        "selectedIconPath": "assets/tab/home-active.png"
+      },
+      {
+        "pagePath": "pages/products/index",
+        "text": "用品",
+        "iconPath": "assets/tab/shop.png",
+        "selectedIconPath": "assets/tab/shop-active.png"
+      },
+      {
+        "pagePath": "pages/services/index",
+        "text": "服务",
+        "iconPath": "assets/tab/wrench.png",
+        "selectedIconPath": "assets/tab/wrench-active.png"
+      },
+      {
+        "pagePath": "pages/mine/index",
+        "text": "我的",
+        "iconPath": "assets/tab/user.png",
+        "selectedIconPath": "assets/tab/user-active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

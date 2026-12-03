@@ -1,0 +1,220 @@
+<view class="admin-login" wx:if="{{!authed}}">
+  <view class="login-bg"></view>
+  <view class="login-brand">
+    <view class="login-logo">春</view>
+    <text class="login-eyebrow">MERCHANT CONSOLE</text>
+    <text class="login-title">商家工作台</text>
+    <text class="login-sub">{{brand.name}} · {{brand.contact}}</text>
+  </view>
+
+  <view class="login-card">
+    <text class="login-card-title">管理者登录</text>
+    <text class="login-card-desc">查看客户预约、更新服务进度、设置年度提醒</text>
+    <view class="pin-field">
+      <text class="pin-label">管理密码</text>
+      <input
+        class="pin-input"
+        password
+        value="{{pin}}"
+        placeholder="请输入管理密码"
+        placeholder-class="pin-placeholder"
+        maxlength="20"
+        confirm-type="done"
+        bindinput="onPinInput"
+        bindconfirm="login"
+      />
+    </view>
+    <button class="login-btn" bindtap="login" loading="{{loginLoading}}" disabled="{{loginLoading}}">
+      {{loginLoading ? '验证中…' : '进入工作台'}}
+    </button>
+    <text class="login-hint">初始密码 606670 · 上线前请修改（客户端与服务器同步）</text>
+  </view>
+
+  <view class="login-foot">
+    <text bindtap="goHome">← 返回首页</text>
+  </view>
+</view>
+
+<view class="admin-page" wx:else>
+  <view class="admin-hero">
+    <view class="admin-hero-top">
+      <view>
+        <text class="admin-eyebrow">MERCHANT CONSOLE</text>
+        <text class="admin-title">今日工作台</text>
+        <text class="admin-date">{{todayText}}</text>
+      </view>
+      <view class="admin-pending">
+        <text class="admin-pending-num">{{stats.pending}}</text>
+        <text class="admin-pending-label">待处理</text>
+      </view>
+    </view>
+    <view class="admin-mode {{cloudMode ? 'admin-mode--cloud' : 'admin-mode--local'}}">
+      <text class="admin-mode-dot"></text>
+      <text>{{modeText}}</text>
+    </view>
+    <view class="admin-hero-actions">
+      <text bindtap="copyData">复制全部数据</text>
+      <text class="admin-hero-line">|</text>
+      <text bindtap="logout">退出登录</text>
+    </view>
+  </view>
+
+  <view class="admin-stats">
+    <view class="admin-stat">
+      <text class="admin-stat-num">{{stats.pending}}</text>
+      <text class="admin-stat-label">待处理</text>
+    </view>
+    <view class="admin-stat">
+      <text class="admin-stat-num">{{stats.monthNew}}</text>
+      <text class="admin-stat-label">本月新增</text>
+    </view>
+    <view class="admin-stat">
+      <text class="admin-stat-num">{{stats.done}}</text>
+      <text class="admin-stat-label">已完成</text>
+    </view>
+    <view class="admin-stat">
+      <text class="admin-stat-num">{{stats.reminders}}</text>
+      <text class="admin-stat-label">年度提醒</text>
+    </view>
+  </view>
+
+  <view class="admin-tabs">
+    <view
+      class="admin-tab {{tab === item.key ? 'admin-tab--active' : ''}}"
+      wx:for="{{tabs}}"
+      wx:key="key"
+      data-key="{{item.key}}"
+      bindtap="onTabTap"
+    >
+      <text>{{item.label}}</text>
+      <text class="admin-tab-count">{{item.count}}</text>
+    </view>
+  </view>
+
+  <view class="admin-list" wx:if="{{currentList.length}}">
+    <view class="admin-card" wx:for="{{currentList}}" wx:key="id">
+      <view class="admin-card-head">
+        <view class="admin-card-type">
+          <text class="type-dot"></text>
+          <text>{{item.isService ? '服务预约' : '用品留货'}}</text>
+          <text class="type-time">{{item.createdText}}</text>
+        </view>
+        <text class="status {{item.statusClass}}">{{item.statusText}}</text>
+      </view>
+
+      <view class="admin-customer">
+        <view class="customer-avatar">{{item.avatar}}</view>
+        <view class="customer-copy">
+          <text class="customer-name">{{item.customerName}}</text>
+          <text class="customer-phone">{{item.phone}}</text>
+        </view>
+        <view class="customer-call" data-phone="{{item.phone}}" bindtap="callCustomer">拨号</view>
+      </view>
+
+      <view class="admin-title-row">
+        <text class="admin-record-title">{{item.title}}</text>
+        <text class="admin-record-price" wx:if="{{!item.isService}}">¥{{item.amount}}</text>
+      </view>
+
+      <view class="admin-info">
+        <view class="info-row" wx:if="{{item.isService}}">
+          <text class="info-label">车辆</text>
+          <text class="info-value">{{item.vehiclePlate}}{{item.vehicleModel ? ' · ' + item.vehicleModel : ''}}{{item.mileage ? ' · ' + item.mileage + 'km' : ''}}</text>
+        </view>
+        <view class="info-row" wx:if="{{item.isService}}">
+          <text class="info-label">预约</text>
+          <text class="info-value">{{item.appointmentText}} · {{item.pickupModeText}}</text>
+        </view>
+        <view class="info-row" wx:if="{{!item.isService}}">
+          <text class="info-label">数量</text>
+          <text class="info-value">{{item.qty}} 件 · {{item.pickupModeText}}</text>
+        </view>
+        <view class="info-row" wx:if="{{item.pickupAddress}}">
+          <text class="info-label">取车地址</text>
+          <text class="info-value">{{item.pickupAddress}}</text>
+        </view>
+        <view class="info-row" wx:if="{{!item.isService && item.address}}">
+          <text class="info-label">收货地址</text>
+          <text class="info-value">{{item.address}}</text>
+        </view>
+        <view class="info-row" wx:if="{{item.remark}}">
+          <text class="info-label">备注</text>
+          <text class="info-value info-value--remark">{{item.remark}}</text>
+        </view>
+      </view>
+
+      <view class="admin-reminder" wx:if="{{item.nextDueDate && item.reminderEnabled}}">
+        <view class="admin-reminder-copy">
+          <text class="admin-reminder-label">下次{{item.service.short}}提醒</text>
+          <text class="admin-reminder-date">{{item.due.dateCN}} · {{item.due.text}}</text>
+        </view>
+        <text class="admin-reminder-state {{item.reminderStatus === 'notified' ? 'admin-reminder-state--done' : ''}}">{{item.reminderStatus === 'notified' ? '已提醒' : '待提醒'}}</text>
+        <view class="admin-reminder-btn" wx:if="{{item.reminderStatus !== 'notified'}}" data-id="{{item.id}}" bindtap="markNotified">标记已提醒</view>
+      </view>
+
+      <view class="admin-actions">
+        <view class="admin-action admin-action--line" wx:if="{{item.isPending}}" data-id="{{item.id}}" bindtap="confirmRecord">确认接单</view>
+        <view class="admin-action admin-action--line" wx:if="{{item.isPending}}" data-id="{{item.id}}" bindtap="cancelRecord">取消</view>
+        <view class="admin-action admin-action--primary" wx:if="{{item.isService && item.isConfirmed}}" data-id="{{item.id}}" bindtap="openComplete">完成服务</view>
+        <view class="admin-action admin-action--primary" wx:if="{{!item.isService && item.isConfirmed}}" data-id="{{item.id}}" bindtap="finishProduct">完成留货</view>
+        <view class="admin-action admin-action--ghost" wx:if="{{item.isDone}}">已完成</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty" wx:elif="{{!loading}}">
+    <view class="empty-icon">单</view>
+    <text class="empty-title">这里还没有记录</text>
+    <text class="empty-desc">客户在小程序提交预约或留货后，会出现在这里。下拉可刷新。</text>
+  </view>
+
+  <view class="admin-tip" wx:if="{{!cloudMode}}">
+    <text class="admin-tip-title">关于本地演示模式</text>
+    <text class="admin-tip-text">当前数据只保存在这台手机/开发者工具里，适合演示。正式给客户用时，请按 README 开启云开发，客户的预约才能同步到您的手机。</text>
+  </view>
+</view>
+
+<view class="sheet-mask" wx:if="{{completeVisible}}" bindtap="closeComplete"></view>
+<view class="complete-sheet" wx:if="{{completeVisible}}" catchtap="noop">
+  <view class="sheet-handle"></view>
+  <view class="sheet-head">
+    <view>
+      <text class="sheet-title">完成服务</text>
+      <text class="sheet-sub">{{completeRecord.customerName}} · {{completeRecord.vehiclePlate}}</text>
+    </view>
+    <text class="sheet-close" bindtap="closeComplete">×</text>
+  </view>
+
+  <view class="sheet-service">
+    <text class="sheet-service-name">{{completeService.name}}</text>
+    <text class="sheet-service-desc">确认服务已完成，并为客户设置下一次提醒</text>
+  </view>
+
+  <view class="sheet-reminder-toggle" wx:if="{{completeService.reminder}}">
+    <view>
+      <text class="sheet-toggle-title">设置年度提醒</text>
+      <text class="sheet-toggle-desc">默认一年后，客户可在小程序查看</text>
+    </view>
+    <switch checked="{{reminderOn}}" color="#D95D39" bindchange="onReminderToggle" />
+  </view>
+
+  <view class="sheet-date" wx:if="{{completeService.reminder && reminderOn}}">
+    <text class="sheet-date-label">下次到期日</text>
+    <picker mode="date" value="{{nextDueDate}}" start="{{minDate}}" end="{{maxDate}}" bindchange="onNextDueChange">
+      <view class="sheet-date-value">
+        <text>{{nextDueLabel}}</text>
+        <text class="sheet-date-arrow">›</text>
+      </view>
+    </picker>
+  </view>
+  <view class="sheet-no-reminder" wx:if="{{!completeService.reminder}}">
+    车辆买卖 / 报废不设年度提醒，完成后可在记录中查看。
+  </view>
+
+  <view class="sheet-actions">
+    <view class="sheet-cancel" bindtap="closeComplete">先不完成</view>
+    <button class="sheet-confirm" bindtap="confirmComplete" loading="{{saving}}" disabled="{{saving}}">
+      {{saving ? '保存中…' : '确认完成并保存'}}
+    </button>
+  </view>
+</view>

@@ -1,0 +1,77 @@
+<view class="products-page">
+  <view class="products-head">
+    <view class="head-glow"></view>
+    <text class="head-eyebrow">AUTO ESSENTIALS</text>
+    <view class="head-title">汽车用品<text class="head-title-dot">.</text></view>
+    <text class="head-desc">门店严选，到店核验。先留货，再决定。</text>
+    <view class="head-tags">
+      <text class="head-tag">正品保障</text>
+      <text class="head-tag">到店安装</text>
+      <text class="head-tag">价格透明</text>
+    </view>
+  </view>
+
+  <view class="search-bar">
+    <text class="search-icon">⌕</text>
+    <input
+      class="search-input"
+      value="{{keyword}}"
+      placeholder="搜索机油、脚垫、记录仪"
+      placeholder-class="search-placeholder"
+      confirm-type="search"
+      bindinput="onKeywordInput"
+    />
+    <text class="search-clear" wx:if="{{keyword}}" bindtap="onSearchClear">×</text>
+  </view>
+
+  <scroll-view class="category-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+    <view class="category-row">
+      <view
+        class="category-item {{activeCategory === item ? 'category-item--active' : ''}}"
+        wx:for="{{categories}}"
+        wx:key="*this"
+        data-category="{{item}}"
+        bindtap="onCategoryTap"
+      >{{item}}</view>
+    </view>
+  </scroll-view>
+
+  <view class="result-line">
+    <text class="result-count">{{total}} 件好物</text>
+    <text class="result-tip">价格以门店确认为准</text>
+  </view>
+
+  <view class="product-grid" wx:if="{{list.length}}">
+    <view class="product-card" wx:for="{{list}}" wx:key="id" data-id="{{item.id}}" bindtap="goDetail" hover-class="product-card--hover">
+      <view class="product-visual tone-{{item.tone}}">
+        <text class="product-char">{{item.char}}</text>
+        <text class="product-tag" wx:if="{{item.tag}}">{{item.tag}}</text>
+        <text class="product-cat">{{item.cat}}</text>
+      </view>
+      <view class="product-body">
+        <text class="product-name">{{item.name}}</text>
+        <text class="product-spec">{{item.spec}}</text>
+        <view class="product-bottom">
+          <view class="product-price">
+            <text class="product-yen">¥</text>
+            <text class="product-number">{{item.price}}</text>
+            <text class="product-unit">/{{item.unit}}</text>
+          </view>
+          <view class="product-add">查看</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty" wx:else>
+    <view class="empty-icon">?</view>
+    <text class="empty-title">没有找到相关用品</text>
+    <text class="empty-desc">换个关键词试试，或直接致电门店帮您找。</text>
+    <view class="empty-btn" bindtap="callShop">联系门店</view>
+  </view>
+
+  <view class="products-foot">
+    <text>支持到店自取 / 送上门，提交后由门店确认库存与价格</text>
+    <text class="products-foot-sub">本小程序暂不支持在线支付</text>
+  </view>
+</view>

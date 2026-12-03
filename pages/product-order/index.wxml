@@ -1,0 +1,133 @@
+<view class="order-page" wx:if="{{product}}">
+  <view class="order-head">
+    <text class="head-step">01 / 02</text>
+    <text class="head-title">提交留货</text>
+    <text class="head-desc">门店确认库存后，会电话联系您</text>
+  </view>
+
+  <view class="product-summary">
+    <view class="summary-visual tone-{{product.tone}}">{{product.char}}</view>
+    <view class="summary-copy">
+      <text class="summary-name">{{product.name}}</text>
+      <text class="summary-spec">{{product.spec}}</text>
+      <view class="summary-price">
+        <text class="summary-yen">¥</text>
+        <text class="summary-number">{{product.price}}</text>
+        <text class="summary-unit">/{{product.unit}}</text>
+      </view>
+    </view>
+    <view class="qty-stepper">
+      <view class="qty-btn {{qty <= 1 ? 'qty-btn--disabled' : ''}}" data-delta="-1" bindtap="onQtyChange">−</view>
+      <text class="qty-value">{{qty}}</text>
+      <view class="qty-btn" data-delta="1" bindtap="onQtyChange">+</view>
+    </view>
+  </view>
+
+  <view class="form-section">
+    <view class="form-title">
+      <text class="form-title-text">取货方式</text>
+      <text class="form-title-hint">可到店，也可送上门</text>
+    </view>
+    <view class="mode-row">
+      <view class="mode-card {{mode === 'shop' ? 'mode-card--active' : ''}}" data-mode="shop" bindtap="onModeChange">
+        <view class="mode-icon">店</view>
+        <view class="mode-copy">
+          <text class="mode-title">到店自取</text>
+          <text class="mode-desc">确认后到店取货</text>
+        </view>
+        <view class="mode-check" wx:if="{{mode === 'shop'}}">✓</view>
+      </view>
+      <view class="mode-card {{mode === 'delivery' ? 'mode-card--active' : ''}}" data-mode="delivery" bindtap="onModeChange">
+        <view class="mode-icon">送</view>
+        <view class="mode-copy">
+          <text class="mode-title">送上门</text>
+          <text class="mode-desc">同城配送，费用另询</text>
+        </view>
+        <view class="mode-check" wx:if="{{mode === 'delivery'}}">✓</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="form-section">
+    <view class="form-title">
+      <text class="form-title-text">联系信息</text>
+      <text class="form-title-hint">方便门店确认</text>
+    </view>
+    <view class="form-card">
+      <view class="form-row">
+        <text class="form-label form-label--required">姓名</text>
+        <input
+          class="form-input"
+          value="{{form.name}}"
+          placeholder="请输入您的姓名"
+          placeholder-class="form-placeholder"
+          maxlength="20"
+          data-field="name"
+          bindinput="onInput"
+        />
+      </view>
+      <view class="form-row">
+        <text class="form-label form-label--required">手机号</text>
+        <input
+          class="form-input"
+          value="{{form.phone}}"
+          type="number"
+          placeholder="用于门店联系您"
+          placeholder-class="form-placeholder"
+          maxlength="11"
+          data-field="phone"
+          bindinput="onInput"
+        />
+      </view>
+      <view class="form-row" wx:if="{{mode === 'delivery'}}">
+        <text class="form-label form-label--required">收货地址</text>
+        <input
+          class="form-input"
+          value="{{form.address}}"
+          placeholder="请输入详细地址"
+          placeholder-class="form-placeholder"
+          maxlength="80"
+          data-field="address"
+          bindinput="onInput"
+        />
+      </view>
+    </view>
+  </view>
+
+  <view class="form-section">
+    <view class="form-title">
+      <text class="form-title-text">备注</text>
+      <text class="form-title-hint">选填</text>
+    </view>
+    <view class="form-card">
+      <view class="form-row form-row--textarea">
+        <textarea
+          class="remark-textarea"
+          value="{{form.remark}}"
+          placeholder="车型、颜色、期望取货时间等"
+          placeholder-class="form-placeholder"
+          maxlength="200"
+          auto-height
+          data-field="remark"
+          bindinput="onInput"
+        ></textarea>
+        <text class="remark-count">{{form.remark.length}}/200</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="notice-box">
+    <text class="notice-title">下单说明</text>
+    <text class="notice-text">本小程序暂不支持在线支付。提交后门店会电话确认车型适配、库存与最终价格，确认无误再交易。</text>
+  </view>
+
+  <view class="bottom-bar">
+    <view class="bottom-total">
+      <text class="total-label">参考合计</text>
+      <view class="total-price"><text class="total-yen">¥</text>{{total}}</view>
+    </view>
+    <button class="bottom-submit" bindtap="onSubmit" loading="{{submitting}}" disabled="{{submitting}}" hover-class="btn-hover">
+      {{submitting ? '提交中…' : '提交留货'}}
+    </button>
+  </view>
+</view>

@@ -1,0 +1,176 @@
+<view class="home">
+  <view class="hero fade-in">
+    <view class="hero-glow"></view>
+    <view class="hero-top">
+      <view class="brand-mark">春</view>
+      <view class="brand-copy">
+        <text class="brand-eyebrow">CHUNLAI AUTO SERVICE</text>
+        <text class="brand-name">{{brand.name}}</text>
+      </view>
+      <view class="hero-call" bindtap="callShop" hover-class="btn-hover">
+        <text class="hero-call-icon">☎</text>
+        <text>电话</text>
+      </view>
+    </view>
+
+    <view class="hero-main">
+      <text class="hero-kicker">{{greeting}}，欢迎光临</text>
+      <view class="hero-title">一站式<text class="hero-title-accent">汽车服务</text></view>
+      <text class="hero-slogan">{{brand.slogan}}</text>
+    </view>
+
+    <view class="hero-tags">
+      <text class="hero-tag" wx:for="{{services}}" wx:key="key">{{item.short}}</text>
+      <text class="hero-tag hero-tag--plain">上门取车</text>
+    </view>
+
+    <view class="hero-footer">
+      <text>扫码即用 · 服务可追溯</text>
+      <text class="hero-footer-dot">·</text>
+      <text>一次登记，长期守护</text>
+    </view>
+  </view>
+
+  <view class="scene-tip" wx:if="{{sceneTip}}">
+    <text class="scene-dot"></text>
+    <text>已为您打开春来汽车服务，选一项服务开始吧</text>
+  </view>
+
+  <view class="home-body">
+    <view class="reminder-card {{nextReminder ? 'reminder-card--active' : ''}}" bindtap="onReminderTap" hover-class="btn-hover">
+      <view class="reminder-icon">
+        <text wx:if="{{nextReminder}}">{{nextReminder.serviceChar}}</text>
+        <text wx:else>铃</text>
+      </view>
+      <view class="reminder-content">
+        <view class="reminder-kicker">
+          <text class="reminder-dot {{nextReminder && nextReminder.due.level === 'overdue' ? 'reminder-dot--red' : ''}}" wx:if="{{nextReminder}}"></text>
+          <text>{{nextReminder ? '下次服务提醒' : '年度提醒服务'}}</text>
+        </view>
+        <text class="reminder-title" wx:if="{{nextReminder}}">{{nextReminder.serviceName}} · {{nextReminder.vehicleText}}</text>
+        <text class="reminder-title" wx:else>服务一次，记您一年</text>
+        <text class="reminder-desc" wx:if="{{nextReminder}}">{{nextReminder.due.dateCN}} · {{nextReminder.due.text}}</text>
+        <text class="reminder-desc" wx:else>年检、维保完成后，自动按年设置下次提醒</text>
+      </view>
+      <view class="reminder-action">
+        <text class="reminder-action-text">{{nextReminder ? '查看' : '去登记'}}</text>
+        <text class="reminder-arrow">›</text>
+      </view>
+    </view>
+
+    <view class="section-head">
+      <view>
+        <text class="section-title">两大板块</text>
+        <text class="section-sub">用品选购 · 养车服务</text>
+      </view>
+    </view>
+
+    <view class="module-grid">
+      <view class="module-card module-card--shop" bindtap="goProducts" hover-class="module-card--hover">
+        <view class="module-top">
+          <view class="module-icon module-icon--light">用</view>
+          <text class="module-arrow">↗</text>
+        </view>
+        <text class="module-title">汽车用品</text>
+        <text class="module-desc">机油养护 · 脚垫 · 记录仪</text>
+        <view class="module-foot">
+          <text>进店选购</text>
+          <text class="module-count">{{stats.product || 0}} 次留货</text>
+        </view>
+      </view>
+
+      <view class="module-card module-card--service" bindtap="goServices" hover-class="module-card--hover">
+        <view class="module-top">
+          <view class="module-icon module-icon--dark">养</view>
+          <text class="module-arrow module-arrow--light">↗</text>
+        </view>
+        <text class="module-title module-title--light">汽车服务</text>
+        <text class="module-desc module-desc--light">年检 · 维保 · 买卖 · 报废</text>
+        <view class="module-foot module-foot--light">
+          <text>立即预约</text>
+          <text class="module-count module-count--light">{{stats.service || 0}} 次服务</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="section-head">
+      <view>
+        <text class="section-title">四大服务</text>
+        <text class="section-sub">按年提醒，不让爱车错过时间</text>
+      </view>
+      <text class="section-more" bindtap="goServices">全部 ›</text>
+    </view>
+
+    <view class="quick-list card">
+      <view class="quick-item" wx:for="{{services}}" wx:key="key" data-type="{{item.key}}" bindtap="goBooking" hover-class="quick-item--hover">
+        <view class="quick-icon tone-{{item.tone}}">{{item.char}}</view>
+        <view class="quick-copy">
+          <view class="quick-title-row">
+            <text class="quick-title">{{item.name}}</text>
+            <text class="quick-badge" wx:if="{{item.reminder}}">年度提醒</text>
+          </view>
+          <text class="quick-desc">{{item.desc}}</text>
+        </view>
+        <text class="quick-arrow">›</text>
+      </view>
+    </view>
+
+    <view class="section-head">
+      <view>
+        <text class="section-title">门店好物</text>
+        <text class="section-sub">到店核验，放心选购</text>
+      </view>
+      <text class="section-more" bindtap="goProducts">更多 ›</text>
+    </view>
+
+    <view class="product-grid">
+      <view class="mini-product" wx:for="{{featuredProducts}}" wx:key="id" data-id="{{item.id}}" bindtap="goProduct" hover-class="module-card--hover">
+        <view class="mini-product-visual tone-{{item.tone}}">
+          <text class="mini-product-char">{{item.char}}</text>
+          <text class="mini-product-tag" wx:if="{{item.tag}}">{{item.tag}}</text>
+        </view>
+        <view class="mini-product-body">
+          <text class="mini-product-name">{{item.name}}</text>
+          <text class="mini-product-spec">{{item.spec}}</text>
+          <view class="mini-product-bottom">
+            <text class="mini-product-price"><text class="mini-product-yen">¥</text>{{item.price}}</text>
+            <text class="mini-product-buy">查看</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="section-head">
+      <view>
+        <text class="section-title">服务流程</text>
+        <text class="section-sub">每一步，都有人跟进</text>
+      </view>
+    </view>
+
+    <view class="process-card card">
+      <view class="process-item" wx:for="{{steps}}" wx:key="*this">
+        <view class="process-index">0{{index + 1}}</view>
+        <text class="process-name">{{item}}</text>
+        <view class="process-line" wx:if="{{index < 3}}"></view>
+      </view>
+    </view>
+
+    <view class="contact-card">
+      <view class="contact-copy">
+        <text class="contact-eyebrow">CONTACT</text>
+        <text class="contact-title">用车问题，直接联系王师傅</text>
+        <text class="contact-phone">{{brand.contact}} · {{brand.phone}}</text>
+        <text class="contact-landline">座机 {{brand.landline}} · {{brand.addressTip}}</text>
+      </view>
+      <view class="contact-actions">
+        <view class="contact-btn contact-btn--solid" bindtap="callShop" hover-class="btn-hover">拨打电话</view>
+        <view class="contact-btn contact-btn--line" bindtap="goServices" hover-class="btn-hover">预约服务</view>
+      </view>
+    </view>
+
+    <view class="home-footer">
+      <text>{{brand.name}} · {{brand.slogan}}</text>
+      <text class="home-footer-sub">本小程序暂不支持在线支付，价格以门店确认为准</text>
+    </view>
+  </view>
+</view>

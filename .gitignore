@@ -1,0 +1,22 @@
+# 依赖与本地测试产物
+node_modules/
+.pnpm-store/
+tools/automator/node_modules/
+tools/automator/shots/
+tools/automator/*.png
+tools/automator/desktop.png
+tools/pylibs/
+tools/pip-tmp/
+preview/
+server/data/
+server/__pycache__/
+
+# 微信开发者工具
+project.private.config.json
+.DS_Store
+*.log
+
+# 二维码生成结果（含门店物料，按需保留）
+# assets/shop-qrcode.jpg
+# assets/shop-poster.png
+

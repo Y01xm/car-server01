@@ -1,0 +1,38 @@
+const { getProduct } = require('../../data/products')
+const config = require('../../config')
+
+Page({
+  data: {
+    product: null,
+    brand: config.brand
+  },
+
+  onLoad(options) {
+    const product = getProduct(options && options.id)
+    if (!product) {
+      wx.showToast({ title: '商品不存在', icon: 'none' })
+      setTimeout(() => wx.navigateBack(), 800)
+      return
+    }
+    this.setData({ product: product })
+    wx.setNavigationBarTitle({ title: product.name })
+  },
+
+  goOrder() {
+    if (!this.data.product) return
+    wx.navigateTo({ url: `/pages/product-order/index?id=${this.data.product.id}` })
+  },
+
+  callShop() {
+    wx.makePhoneCall({ phoneNumber: config.brand.phone })
+  },
+
+  onShareAppMessage() {
+    const product = this.data.product
+    return {
+      title: product ? `${product.name}｜春来汽车服务` : '春来汽车服务',
+      path: product ? `/pages/product-detail/index?id=${product.id}` : '/pages/products/index',
+      imageUrl: '/assets/share-cover.png'
+    }
+  }
+})

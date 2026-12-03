@@ -1,0 +1,90 @@
+<view class="reminders-page">
+  <view class="reminder-hero">
+    <view class="hero-ring"></view>
+    <text class="hero-eyebrow">SERVICE RHYTHM</text>
+    <view class="hero-main">
+      <view>
+        <text class="hero-title">到期提醒</text>
+        <text class="hero-desc">服务一次，记您一年</text>
+      </view>
+      <view class="hero-count">
+        <text class="hero-count-num">{{reminders.length}}</text>
+        <text class="hero-count-label">项提醒</text>
+      </view>
+    </view>
+    <view class="hero-note">
+      <text>到期前 30 天开始提示，年检和维保均按年设置</text>
+    </view>
+  </view>
+
+  <view class="subscribe-card" wx:if="{{subscribeConfigured}}">
+    <view class="subscribe-copy">
+      <text class="subscribe-title">{{subscribed ? '微信提醒已开启' : '开启微信服务通知'}}</text>
+      <text class="subscribe-desc">{{subscribed ? '到期前会收到一次微信服务通知' : '授权后，到期前收到微信服务通知'}}</text>
+    </view>
+    <view class="subscribe-btn {{subscribed ? 'subscribe-btn--done' : ''}}" bindtap="enableSubscribe">{{subscribed ? '已开启' : '去开启'}}</view>
+  </view>
+  <view class="subscribe-card subscribe-card--plain" wx:else>
+    <view class="subscribe-copy">
+      <text class="subscribe-title">小程序内提醒已开启</text>
+      <text class="subscribe-desc">点开小程序即可查看；需要电话提醒可直接联系门店</text>
+    </view>
+    <view class="subscribe-btn subscribe-btn--line" bindtap="callShop">打电话</view>
+  </view>
+
+  <view class="reminder-filters">
+    <view
+      class="reminder-filter {{activeFilter === item.key ? 'reminder-filter--active' : ''}}"
+      wx:for="{{filters}}"
+      wx:key="key"
+      data-key="{{item.key}}"
+      bindtap="onFilterTap"
+    >{{item.label}}</view>
+  </view>
+
+  <view class="reminder-list" wx:if="{{filtered.length}}">
+    <view class="reminder-item" wx:for="{{filtered}}" wx:key="id">
+      <view class="reminder-date {{item.due.level === 'overdue' ? 'reminder-date--overdue' : ''}}">
+        <text class="date-day">{{item.dateBlock}}</text>
+        <text class="date-year">{{item.yearText}}</text>
+        <text class="date-status">{{item.due.short}}</text>
+      </view>
+      <view class="reminder-body">
+        <view class="reminder-top">
+          <text class="reminder-name">{{item.serviceName}}</text>
+          <text class="reminder-badge" wx:if="{{item.isNotified}}">已提醒</text>
+        </view>
+        <text class="reminder-vehicle">{{item.vehicleText}}</text>
+        <text class="reminder-due">{{item.due.dateCN}} · {{item.due.text}}</text>
+        <view class="reminder-actions">
+          <text class="reminder-action" bindtap="callShop">电话咨询</text>
+          <text class="reminder-action reminder-action--primary" bindtap="goBooking">再次预约</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty" wx:elif="{{!loading}}">
+    <view class="empty-icon">铃</view>
+    <text class="empty-title">还没有到期提醒</text>
+    <text class="empty-desc">完成一次年检或维保后，门店会按年设置下一次提醒，到时在这里查看。</text>
+    <view class="empty-btn" bindtap="goBooking">预约一次服务</view>
+  </view>
+
+  <view class="reminder-guide">
+    <text class="guide-title">提醒是怎么来的？</text>
+    <view class="guide-step">
+      <text class="guide-index">1</text>
+      <text class="guide-text">年检 / 维保服务完成，门店确认本次服务</text>
+    </view>
+    <view class="guide-step">
+      <text class="guide-index">2</text>
+      <text class="guide-text">门店按年设置下一次到期日，默认一年后</text>
+    </view>
+    <view class="guide-step">
+      <text class="guide-index">3</text>
+      <text class="guide-text">到期前 30 天在这里提示，也可电话提醒</text>
+    </view>
+    <text class="guide-foot">提醒日期由门店在服务完成后设置，如有出入请电话联系更正。</text>
+  </view>
+</view>
