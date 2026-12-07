@@ -64,13 +64,13 @@ for ch in eyebrow:
 
 # title
 d.text((64, 160), "春来汽车服务", font=font(74, True), fill=(248, 243, 235))
-d.text((68, 252), "立志与车主，服务共荣", font=font(30), fill=(210, 179, 156))
+d.text((68, 252), "立足机关、服务机关", font=font(30), fill=(210, 179, 156))
 
 # divider
 d.line([(68, 320), (732, 320)], fill=(255, 255, 255, 36), width=1)
 
 # service tags
-tags = ["年检代办", "车辆维保", "车辆买卖", "车辆报废"]
+tags = ["年检代办", "上牌过户", "车辆维保", "车辆买卖", "车辆报废"]
 x = 68
 for tag in tags:
     f = font(24)
@@ -78,11 +78,11 @@ for tag in tags:
     d.rounded_rectangle([x, 354, x + tw + 40, 406], radius=10,
                         outline=(233, 132, 95), width=1)
     d.text((x + 20, 380), tag, font=f, fill=(233, 166, 140), anchor="lm")
-    x += tw + 56
+    x += tw + 42
 
 # reminder line
-d.text((68, 452), "服务一次，记您一年", font=font(30, True), fill=(244, 228, 212))
-d.text((68, 496), "年检、维保完成后，自动建立下一次年度提醒", font=font(21), fill=(156, 148, 138))
+d.text((68, 452), "您的满意、我的目标", font=font(30, True), fill=(244, 228, 212))
+d.text((68, 496), "年检、上牌过户、维保、买卖、报废，一站式服务", font=font(20), fill=(156, 148, 138))
 
 # footer phone
 d.line([(68, 552), (732, 552)], fill=(255, 255, 255, 30), width=1)

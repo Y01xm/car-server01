@@ -87,6 +87,7 @@ Page({
     if (!this.data.pin) return
     this.setData({ loading: true })
     try {
+      await api.listServices().catch(() => null)
       const records = await api.adminList(this.data.pin)
       this.applyRecords(records)
     } catch (error) {
@@ -291,6 +292,10 @@ Page({
   logout() {
     api.clearAdminSession()
     this.setData({ authed: false, pin: '', records: [], currentList: [] })
+  },
+
+  goServicesAdmin() {
+    wx.navigateTo({ url: '/pages/admin-services/index' })
   },
 
   goHome() {

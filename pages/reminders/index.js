@@ -26,6 +26,7 @@ Page({
 
   async loadData() {
     try {
+      await api.listServices().catch(() => null)
       const records = await api.listMyRecords()
       const reminders = api.dueReminders(records).map((item) => {
         const service = getService(item.serviceType)

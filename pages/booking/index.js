@@ -23,7 +23,7 @@ Page({
     dateLabel: '',
     minDate: '',
     maxDate: '',
-    pickupMode: 'shop',
+    pickupMode: 'pickup',
     reminderEnabled: true,
     submitting: false,
     today: ''
@@ -45,6 +45,18 @@ Page({
       'form.phone': profile.phone || '',
       dateLabel: this.formatDateLabel(defaultDate)
     })
+
+    api.listServices()
+      .then((services) => {
+        const current = getService(service.key)
+        this.setData({
+          services: services,
+          serviceType: current.key,
+          service: current,
+          reminderEnabled: !!current.reminder
+        })
+      })
+      .catch((error) => console.error(error))
   },
 
   formatDateLabel(value) {
@@ -66,10 +78,6 @@ Page({
   onInput(event) {
     const field = event.currentTarget.dataset.field
     this.setData({ [`form.${field}`]: event.detail.value })
-  },
-
-  onPickupChange(event) {
-    this.setData({ pickupMode: event.currentTarget.dataset.mode })
   },
 
   onDateChange(event) {
@@ -106,7 +114,7 @@ Page({
       wx.showToast({ title: '请填写完整的车牌号', icon: 'none' })
       return
     }
-    if (this.data.pickupMode === 'pickup' && address.length < 5) {
+    if (address.length < 5) {
       wx.showToast({ title: '请填写取车地址', icon: 'none' })
       return
     }
@@ -131,9 +139,9 @@ Page({
         vehiclePlate: plate,
         vehicleModel: form.model.trim(),
         mileage: form.mileage.trim(),
-        pickupMode: this.data.pickupMode,
-        pickupModeText: this.data.pickupMode === 'pickup' ? '上门取车' : '到店服务',
-        pickupAddress: this.data.pickupMode === 'pickup' ? address : '',
+        pickupMode: 'pickup',
+        pickupModeText: '上门取车',
+        pickupAddress: address,
         appointmentDate: form.appointmentDate,
         remark: form.remark.trim(),
         reminderEnabled: service.reminder ? this.data.reminderEnabled : false,

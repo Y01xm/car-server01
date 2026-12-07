@@ -39,6 +39,7 @@ Page({
 
   async loadData() {
     try {
+      await api.listServices().catch(() => null)
       const list = await api.listMyRecords()
       const enriched = list.map((item) => this.enrich(item))
       this.setData({

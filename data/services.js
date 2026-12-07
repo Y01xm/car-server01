@@ -12,6 +12,18 @@ const SERVICES = [
     priceText: '按车型报价'
   },
   {
+    key: 'license',
+    name: '上牌过户',
+    short: '上牌',
+    char: '牌',
+    tone: 'cyan',
+    desc: '新车上牌、二手车过户、提档迁出',
+    detail: '代办新车上牌、二手车过户、提档迁出，所需材料与办理流程一次说清。',
+    points: ['新车上牌', '二手车过户', '提档迁出'],
+    reminder: false,
+    priceText: '按车型报价'
+  },
+  {
     key: 'maintenance',
     name: '车辆维保',
     short: '维保',
@@ -54,12 +66,36 @@ const SERVICE_MAP = SERVICES.reduce((map, item) => {
   return map
 }, {})
 
+function setServices(list) {
+  if (!Array.isArray(list) || !list.length) return SERVICES
+  SERVICES.splice(0, SERVICES.length)
+  Object.keys(SERVICE_MAP).forEach((key) => { delete SERVICE_MAP[key] })
+  list.forEach((item) => {
+    SERVICES.push(item)
+    SERVICE_MAP[item.key] = item
+  })
+  return SERVICES
+}
+
 function getService(key) {
-  return SERVICE_MAP[key] || SERVICES[0]
+  if (SERVICE_MAP[key]) return SERVICE_MAP[key]
+  return {
+    key: key,
+    name: '汽车服务',
+    short: '服务',
+    char: '服',
+    tone: 'slate',
+    desc: '',
+    detail: '',
+    points: [],
+    reminder: false,
+    priceText: '电话咨询'
+  }
 }
 
 module.exports = {
   SERVICES,
   SERVICE_MAP,
-  getService
+  getService,
+  setServices
 }

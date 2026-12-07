@@ -159,6 +159,10 @@
   background: #ffffff;
 }
 
+.mode-card--single {
+  width: 100%;
+}
+
 .mode-card--active {
   border-color: #d95d39;
   background: #fffaf6;

@@ -10,8 +10,9 @@ module.exports = {
   brand: {
     name: '春来汽车服务',
     shortName: '春来',
-    slogan: '立志与车主，服务共荣',
-    subSlogan: '年检 · 维保 · 买卖 · 报废，一站式省心服务',
+    slogan: '立足机关、服务机关',
+    motto: '您的满意、我的目标',
+    subSlogan: '年检 · 上牌过户 · 维保 · 买卖 · 报废，一站式省心服务',
     contact: '王春来',
     phone: '13905168282',
     landline: '606670',

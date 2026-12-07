@@ -3,13 +3,13 @@
     <view class="hero-grid"></view>
     <text class="hero-eyebrow">FULL SERVICE</text>
     <view class="hero-heading">
-      <text class="hero-title">养车，</text>
-      <text class="hero-title hero-title--accent">不操心。</text>
+      <text class="hero-title">开车您的事，</text>
+      <text class="hero-title hero-title--accent">剩下我的事。</text>
     </view>
     <text class="hero-desc">{{brand.subSlogan}}</text>
     <view class="hero-stats">
       <view class="hero-stat">
-        <text class="hero-stat-num">4</text>
+        <text class="hero-stat-num">5</text>
         <text class="hero-stat-label">项核心服务</text>
       </view>
       <view class="hero-stat-line"></view>

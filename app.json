@@ -10,7 +10,8 @@
     "pages/success/index",
     "pages/records/index",
     "pages/reminders/index",
-    "pages/admin/index"
+    "pages/admin/index",
+    "pages/admin-services/index"
   ],
   "window": {
     "navigationBarBackgroundColor": "#171C23",

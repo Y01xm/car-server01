@@ -1,5 +1,6 @@
 const config = require('../config')
 const dateUtil = require('./date')
+const { SERVICES, setServices } = require('../data/services')
 
 const STORAGE_RECORDS = 'cls_records_v1'
 const STORAGE_PROFILE = 'cls_profile_v1'
@@ -7,6 +8,8 @@ const STORAGE_ADMIN = 'cls_admin_session_v1'
 const STORAGE_TOKEN = 'cls_server_token_v1'
 
 let loginPromise = null
+let servicesCache = null
+let servicesCacheAt = 0
 
 function isServer() {
   return !!(config.apiBaseUrl && wx.request)
@@ -198,6 +201,98 @@ function cleanPayload(payload) {
   return result
 }
 
+function normalizeService(item) {
+  return {
+    key: item.key || item.id,
+    name: item.name,
+    short: item.short || item.name,
+    char: item.char || '服',
+    tone: item.tone || 'slate',
+    desc: item.desc || item.description || '',
+    detail: item.detail || item.description || '',
+    points: Array.isArray(item.points) ? item.points : [],
+    reminder: !!item.reminder,
+    priceText: item.priceText || item.price_text || '电话咨询'
+  }
+}
+
+async function listServices(force) {
+  if (!force && servicesCache && Date.now() - servicesCacheAt < 5 * 60 * 1000) {
+    return servicesCache
+  }
+  if (isServer()) {
+    try {
+      const data = await serverRequest('/api/services', { auth: false })
+      const list = (data.list || []).map(normalizeService).filter((item) => item.key && item.name)
+      if (list.length) {
+        setServices(list)
+        servicesCache = list
+        servicesCacheAt = Date.now()
+        return list
+      }
+    } catch (error) {
+      console.warn('[services] fallback to local data', error)
+    }
+  }
+  servicesCache = SERVICES.slice()
+  servicesCacheAt = Date.now()
+  return servicesCache
+}
+
+function clearServicesCache() {
+  servicesCache = null
+  servicesCacheAt = 0
+}
+
+async function adminListServices(pin) {
+  if (!isServer()) {
+    return SERVICES.map((item, index) => Object.assign({}, item, {
+      enabled: true,
+      sort: index + 1
+    }))
+  }
+  const data = await serverRequest('/api/admin/services', {
+    auth: false,
+    header: { 'X-Admin-Pin': String(pin || '') }
+  })
+  return (data.list || []).map((item) => Object.assign(normalizeService(item), {
+    enabled: item.enabled !== false,
+    sort: Number(item.sort || 0)
+  }))
+}
+
+async function createService(payload, pin) {
+  const data = await serverRequest('/api/admin/services', {
+    method: 'POST',
+    auth: false,
+    header: { 'X-Admin-Pin': String(pin || '') },
+    data: payload
+  })
+  clearServicesCache()
+  return normalizeService(data.service)
+}
+
+async function updateService(id, payload, pin) {
+  const data = await serverRequest(`/api/admin/services/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    auth: false,
+    header: { 'X-Admin-Pin': String(pin || '') },
+    data: payload
+  })
+  clearServicesCache()
+  return normalizeService(data.service)
+}
+
+async function deleteService(id, pin) {
+  const data = await serverRequest(`/api/admin/services/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    auth: false,
+    header: { 'X-Admin-Pin': String(pin || '') }
+  })
+  clearServicesCache()
+  return data
+}
+
 async function submitRecord(payload) {
   const now = Date.now()
   const record = Object.assign({}, cleanPayload(payload), {
@@ -365,6 +460,11 @@ module.exports = {
   isServer,
   isCloudMode,
   getModeLabel,
+  listServices,
+  adminListServices,
+  createService,
+  updateService,
+  deleteService,
   submitRecord,
   listMyRecords,
   adminList,

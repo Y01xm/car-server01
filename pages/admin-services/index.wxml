@@ -1,0 +1,127 @@
+<view class="manage-page">
+  <view class="manage-hero">
+    <text class="manage-eyebrow">SERVICE MANAGER</text>
+    <text class="manage-title">服务管理</text>
+    <text class="manage-desc">新增、编辑、排序、停用服务项目，客户端会同步更新</text>
+    <view class="manage-head-actions">
+      <text bindtap="openAdd">＋ 新增服务</text>
+      <text class="manage-line">|</text>
+      <text bindtap="goBack">返回工作台</text>
+    </view>
+  </view>
+
+  <view class="manage-warning" wx:if="{{!isServer}}">
+    本地演示模式不能修改服务，请连接服务器后使用。
+  </view>
+
+  <view class="edit-card" wx:if="{{formVisible}}">
+    <view class="edit-head">
+      <view>
+        <text class="edit-title">{{editingId ? '编辑服务' : '新增服务'}}</text>
+        <text class="edit-desc">{{editingId ? '服务标识：' + editingId : '保存后自动生成服务标识'}}</text>
+      </view>
+      <text class="edit-close" bindtap="closeForm">×</text>
+    </view>
+
+    <view class="edit-grid">
+      <view class="edit-field">
+        <text class="edit-label">服务名称 *</text>
+        <input class="edit-input" value="{{form.name}}" placeholder="如：上牌过户" maxlength="20" data-field="name" bindinput="onInput" />
+      </view>
+      <view class="edit-field">
+        <text class="edit-label">简称</text>
+        <input class="edit-input" value="{{form.short}}" placeholder="如：上牌" maxlength="6" data-field="short" bindinput="onInput" />
+      </view>
+      <view class="edit-field">
+        <text class="edit-label">图标字</text>
+        <input class="edit-input" value="{{form.char}}" placeholder="如：牌" maxlength="2" data-field="char" bindinput="onInput" />
+      </view>
+      <view class="edit-field">
+        <text class="edit-label">排序</text>
+        <input class="edit-input" value="{{form.sort}}" type="number" placeholder="数字越小越靠前" data-field="sort" bindinput="onInput" />
+      </view>
+    </view>
+
+    <view class="edit-field edit-field--full">
+      <text class="edit-label">一句话说明</text>
+      <input class="edit-input" value="{{form.desc}}" placeholder="显示在服务卡片上" maxlength="60" data-field="desc" bindinput="onInput" />
+    </view>
+
+    <view class="edit-field edit-field--full">
+      <text class="edit-label">详细介绍</text>
+      <textarea class="edit-textarea" value="{{form.detail}}" placeholder="预约页展示的服务详情" maxlength="300" auto-height data-field="detail" bindinput="onInput"></textarea>
+    </view>
+
+    <view class="edit-field edit-field--full">
+      <text class="edit-label">服务要点（一行一条）</text>
+      <textarea class="edit-textarea" value="{{form.pointsText}}" placeholder="一行一条，例如：新车上牌、二手车过户" maxlength="300" auto-height data-field="pointsText" bindinput="onInput"></textarea>
+    </view>
+
+    <view class="edit-grid">
+      <view class="edit-field edit-field--full">
+        <text class="edit-label">价格说明</text>
+        <input class="edit-input" value="{{form.priceText}}" placeholder="如：按车型报价" maxlength="30" data-field="priceText" bindinput="onInput" />
+      </view>
+    </view>
+
+    <view class="tone-row">
+      <text class="edit-label">颜色</text>
+      <view class="tone-list">
+        <view
+          class="tone-dot tone-{{item}} {{form.tone === item ? 'tone-dot--active' : ''}}"
+          wx:for="{{tones}}"
+          wx:key="*this"
+          data-tone="{{item}}"
+          bindtap="onToneTap"
+        ></view>
+      </view>
+    </view>
+
+    <view class="switch-row">
+      <view>
+        <text class="switch-title">年度提醒</text>
+        <text class="switch-desc">年检、维保类服务建议开启</text>
+      </view>
+      <switch checked="{{form.reminder}}" color="#D95D39" data-field="reminder" bindchange="onSwitch" />
+    </view>
+    <view class="switch-row">
+      <view>
+        <text class="switch-title">启用</text>
+        <text class="switch-desc">关闭后客户端不再显示</text>
+      </view>
+      <switch checked="{{form.enabled}}" color="#D95D39" data-field="enabled" bindchange="onSwitch" />
+    </view>
+
+    <view class="edit-actions">
+      <view class="edit-cancel" bindtap="closeForm">取消</view>
+      <button class="edit-save" bindtap="saveService" loading="{{saving}}" disabled="{{saving}}">{{saving ? '保存中…' : '保存'}}</button>
+    </view>
+  </view>
+
+  <view class="manage-list" wx:if="{{services.length}}">
+    <view class="manage-item" wx:for="{{services}}" wx:key="key">
+      <view class="manage-icon tone-{{item.tone}}">{{item.char}}</view>
+      <view class="manage-copy">
+        <view class="manage-name-row">
+          <text class="manage-name">{{item.name}}</text>
+          <text class="manage-badge manage-badge--reminder" wx:if="{{item.reminder}}">年度提醒</text>
+          <text class="manage-badge" wx:if="{{!item.enabled}}">已停用</text>
+        </view>
+        <text class="manage-sub">{{item.short}} · 排序 {{item.sort}} · {{item.priceText}}</text>
+        <text class="manage-state">{{item.desc || '暂无说明'}}</text>
+      </view>
+      <view class="manage-actions">
+        <text class="manage-edit" data-id="{{item.key}}" bindtap="openEdit">编辑</text>
+        <text class="manage-toggle" data-id="{{item.key}}" data-enabled="{{item.enabled}}" bindtap="toggleService">{{item.enabled ? '停用' : '启用'}}</text>
+        <text class="manage-delete" data-id="{{item.key}}" bindtap="removeService">删除</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty" wx:elif="{{!loading}}">
+    <view class="empty-icon">服</view>
+    <text class="empty-title">还没有服务</text>
+    <text class="empty-desc">点右上角「新增服务」添加第一项。</text>
+    <view class="empty-btn" bindtap="openAdd">新增服务</view>
+  </view>
+</view>

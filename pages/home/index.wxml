@@ -48,9 +48,8 @@
           <text>{{nextReminder ? '下次服务提醒' : '年度提醒服务'}}</text>
         </view>
         <text class="reminder-title" wx:if="{{nextReminder}}">{{nextReminder.serviceName}} · {{nextReminder.vehicleText}}</text>
-        <text class="reminder-title" wx:else>服务一次，记您一年</text>
+        <text class="reminder-title" wx:else>{{brand.motto}}</text>
         <text class="reminder-desc" wx:if="{{nextReminder}}">{{nextReminder.due.dateCN}} · {{nextReminder.due.text}}</text>
-        <text class="reminder-desc" wx:else>年检、维保完成后，自动按年设置下次提醒</text>
       </view>
       <view class="reminder-action">
         <text class="reminder-action-text">{{nextReminder ? '查看' : '去登记'}}</text>
@@ -85,7 +84,7 @@
           <text class="module-arrow module-arrow--light">↗</text>
         </view>
         <text class="module-title module-title--light">汽车服务</text>
-        <text class="module-desc module-desc--light">年检 · 维保 · 买卖 · 报废</text>
+        <text class="module-desc module-desc--light">年检 · 上牌 · 维保 · 买卖 · 报废</text>
         <view class="module-foot module-foot--light">
           <text>立即预约</text>
           <text class="module-count module-count--light">{{stats.service || 0}} 次服务</text>
@@ -95,7 +94,7 @@
 
     <view class="section-head">
       <view>
-        <text class="section-title">四大服务</text>
+        <text class="section-title">服务项目</text>
         <text class="section-sub">按年提醒，不让爱车错过时间</text>
       </view>
       <text class="section-more" bindtap="goServices">全部 ›</text>
@@ -109,7 +108,6 @@
             <text class="quick-title">{{item.name}}</text>
             <text class="quick-badge" wx:if="{{item.reminder}}">年度提醒</text>
           </view>
-          <text class="quick-desc">{{item.desc}}</text>
         </view>
         <text class="quick-arrow">›</text>
       </view>

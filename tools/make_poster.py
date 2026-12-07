@@ -49,11 +49,11 @@ def main():
     d.text((198, 146), "春来汽车服务", font=font(34, True), fill=(248, 243, 235))
 
     # 主标题
-    d.text((80, 285), "养车这件事，", font=font(76, True), fill=(248, 243, 235))
-    d.text((80, 382), "交给春来。", font=font(76, True), fill=(233, 132, 95))
+    d.text((80, 285), "开车您的事，", font=font(76, True), fill=(248, 243, 235))
+    d.text((80, 382), "剩下我的事。", font=font(76, True), fill=(233, 132, 95))
 
-    d.text((84, 505), "年检 · 维保 · 买卖 · 报废", font=font(34), fill=(206, 176, 153))
-    d.text((84, 562), "服务一次，记您一年", font=font(28), fill=(150, 141, 131))
+    d.text((84, 505), "年检 · 上牌过户 · 维保 · 买卖 · 报废", font=font(30), fill=(206, 176, 153))
+    d.text((84, 562), "您的满意、我的目标", font=font(28), fill=(150, 141, 131))
 
     # 分隔线
     d.line([(84, 640), (996, 640)], fill=(255, 255, 255, 36), width=1)
@@ -83,7 +83,7 @@ def main():
     d.text((592, 1238), "13905168282", font=font(38, True), fill=(194, 84, 52))
     d.text((592, 1300), "营业时间请电话确认", font=font(20), fill=(166, 158, 148))
 
-    d.text((84, 1388), "春来汽车服务 · 立志与车主，服务共荣", font=font(19), fill=(168, 160, 150))
+    d.text((84, 1388), "春来汽车服务 · 立足机关、服务机关", font=font(19), fill=(168, 160, 150))
 
     img.save(OUT, "PNG", optimize=True)
     print(f"海报已保存：{OUT}")

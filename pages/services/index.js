@@ -1,5 +1,6 @@
 const { SERVICES } = require('../../data/services')
 const config = require('../../config')
+const api = require('../../utils/api')
 
 Page({
   data: {
@@ -13,13 +14,19 @@ Page({
       },
       {
         q: '可以上门取车吗？',
-        a: '支持。提交预约时选择「上门取车」并填写取车地址，门店确认后会按约定时间联系您。'
+        a: '支持。提交预约时填写取车地址，门店确认后会按约定时间联系您。'
       },
       {
         q: '预约需要先付款吗？',
         a: '不需要。本小程序暂不支持在线支付，服务价格与项目由门店当面确认，明明白白再施工。'
       }
     ]
+  },
+
+  onShow() {
+    api.listServices()
+      .then((services) => this.setData({ services: services }))
+      .catch((error) => console.error(error))
   },
 
   goBooking(event) {
@@ -42,7 +49,7 @@ Page({
 
   onShareAppMessage() {
     return {
-      title: '春来汽车服务｜年检 · 维保 · 买卖 · 报废',
+      title: '春来汽车服务｜年检 · 上牌过户 · 维保 · 买卖 · 报废',
       path: '/pages/services/index',
       imageUrl: '/assets/share-cover.png'
     }

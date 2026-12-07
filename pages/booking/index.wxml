@@ -2,7 +2,6 @@
   <view class="booking-head">
     <text class="head-step">01 / 02 · 填写预约</text>
     <text class="head-title">把车交给我们</text>
-    <text class="head-desc">提交后门店会电话确认时间与项目，不需要先付款</text>
   </view>
 
   <scroll-view class="type-scroll" scroll-x enhanced show-scrollbar="{{false}}">
@@ -20,18 +19,9 @@
     </view>
   </scroll-view>
 
-  <view class="service-brief">
-    <view class="brief-main">
-      <text class="brief-name">{{service.name}}</text>
-      <text class="brief-desc">{{service.detail}}</text>
-    </view>
-    <text class="brief-price">{{service.priceText}}</text>
-  </view>
-
   <view class="form-section">
     <view class="form-title">
       <text class="form-title-text">车辆信息</text>
-      <text class="form-title-hint">方便门店提前备件</text>
     </view>
     <view class="form-card">
       <view class="form-row">
@@ -77,28 +67,19 @@
   <view class="form-section">
     <view class="form-title">
       <text class="form-title-text">服务方式</text>
-      <text class="form-title-hint">没时间到店可上门取车</text>
     </view>
     <view class="mode-row">
-      <view class="mode-card {{pickupMode === 'shop' ? 'mode-card--active' : ''}}" data-mode="shop" bindtap="onPickupChange">
-        <view class="mode-icon">店</view>
-        <view class="mode-copy">
-          <text class="mode-title">到店服务</text>
-          <text class="mode-desc">自行到店，地址电话确认</text>
-        </view>
-        <view class="mode-check" wx:if="{{pickupMode === 'shop'}}">✓</view>
-      </view>
-      <view class="mode-card {{pickupMode === 'pickup' ? 'mode-card--active' : ''}}" data-mode="pickup" bindtap="onPickupChange">
+      <view class="mode-card mode-card--active mode-card--single">
         <view class="mode-icon">取</view>
         <view class="mode-copy">
           <text class="mode-title">上门取车</text>
           <text class="mode-desc">约定时间，上门取送</text>
         </view>
-        <view class="mode-check" wx:if="{{pickupMode === 'pickup'}}">✓</view>
+        <view class="mode-check">✓</view>
       </view>
     </view>
 
-    <view class="form-card address-card" wx:if="{{pickupMode === 'pickup'}}">
+    <view class="form-card address-card">
       <view class="form-row">
         <text class="form-label form-label--required">取车地址</text>
         <input
@@ -117,7 +98,6 @@
   <view class="form-section">
     <view class="form-title">
       <text class="form-title-text">预约时间</text>
-      <text class="form-title-hint">门店会电话确认</text>
     </view>
     <view class="form-card">
       <picker mode="date" value="{{form.appointmentDate}}" start="{{minDate}}" end="{{maxDate}}" bindchange="onDateChange">

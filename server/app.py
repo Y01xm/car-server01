@@ -18,7 +18,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, quote, unquote, urlparse
 from urllib.request import Request, urlopen
 
-APP_VERSION = '1.0.0'
+APP_VERSION = '1.1.0'
 
 APP_ID = os.environ.get('WX_APPID', '').strip()
 APP_SECRET = os.environ.get('WX_SECRET', '').strip()
@@ -32,12 +32,45 @@ CRON_TOKEN = os.environ.get('CRON_TOKEN', '').strip()
 
 _token_cache = {'token': '', 'expires_at': 0}
 
-SERVICE_NAMES = {
-    'inspection': '年检代办',
-    'maintenance': '车辆维保',
-    'trade': '车辆买卖',
-    'scrap': '车辆报废'
-}
+DEFAULT_SERVICES = [
+    {
+        'id': 'inspection', 'name': '年检代办', 'short': '年检', 'char': '检', 'tone': 'amber',
+        'description': '代排队、代上线，年检到期提前提醒',
+        'detail': '六年免检标申领、上线检测代办、年检到期提醒。您只需把车交给我们，其余流程由门店跟进。',
+        'points': ['年检到期提前提醒', '代排队、代上线检测', '服务完成后按年建立下次提醒'],
+        'reminder': 1, 'price_text': '按车型报价', 'sort': 1
+    },
+    {
+        'id': 'license', 'name': '上牌过户', 'short': '上牌', 'char': '牌', 'tone': 'cyan',
+        'description': '新车上牌、二手车过户、提档迁出',
+        'detail': '代办新车上牌、二手车过户、提档迁出，所需材料与办理流程一次说清。',
+        'points': ['新车上牌', '二手车过户', '提档迁出'],
+        'reminder': 0, 'price_text': '按车型报价', 'sort': 2
+    },
+    {
+        'id': 'maintenance', 'name': '车辆维保', 'short': '维保', 'char': '养', 'tone': 'green',
+        'description': '保养、维修、轮胎刹车，按年提醒',
+        'detail': '常规保养、易损件更换、轮胎与刹车检查。每次服务后记录车况，并按年设置下次保养提醒。',
+        'points': ['保养 / 维修 / 轮胎刹车', '服务记录长期留存', '下次保养按年提醒'],
+        'reminder': 1, 'price_text': '到店报价', 'sort': 3
+    },
+    {
+        'id': 'trade', 'name': '车辆买卖', 'short': '买卖', 'char': '卖', 'tone': 'blue',
+        'description': '收车估价、代卖寄售，流程透明',
+        'detail': '免费评估车况，支持直接收车或寄售代卖。价格、手续、过户节点提前讲清，不藏费用。',
+        'points': ['免费车况评估', '收车 / 寄售两种方式', '过户手续协助办理'],
+        'reminder': 0, 'price_text': '免费估价', 'sort': 4
+    },
+    {
+        'id': 'scrap', 'name': '车辆报废', 'short': '报废', 'char': '废', 'tone': 'slate',
+        'description': '报废注销、残值结算，一站办结',
+        'detail': '协助办理车辆报废、注销登记与残值结算，避免车辆闲置带来的指标与合规风险。',
+        'points': ['报废注销一站代办', '残值当场结算', '协助更新指标材料'],
+        'reminder': 0, 'price_text': '电话咨询', 'sort': 5
+    }
+]
+
+SERVICE_TONES = ['amber', 'green', 'blue', 'slate', 'cyan', 'purple', 'red', 'brown', 'teal', 'orange']
 
 PRODUCTS = {
     'oil-5w30': {'name': '全合成机油 5W-30', 'spec': '4L / SN 级', 'price': 268},
@@ -128,8 +161,41 @@ def init_db():
                 created_at INTEGER NOT NULL
             );
             CREATE INDEX IF NOT EXISTS idx_sessions_expires ON sessions(expires_at);
+
+            CREATE TABLE IF NOT EXISTS services (
+                id TEXT PRIMARY KEY,
+                name TEXT NOT NULL,
+                short TEXT NOT NULL DEFAULT '',
+                char TEXT NOT NULL DEFAULT '服',
+                tone TEXT NOT NULL DEFAULT 'slate',
+                description TEXT NOT NULL DEFAULT '',
+                detail TEXT NOT NULL DEFAULT '',
+                points TEXT NOT NULL DEFAULT '[]',
+                reminder INTEGER NOT NULL DEFAULT 0,
+                price_text TEXT NOT NULL DEFAULT '电话咨询',
+                sort INTEGER NOT NULL DEFAULT 0,
+                enabled INTEGER NOT NULL DEFAULT 1,
+                created_at INTEGER NOT NULL,
+                updated_at INTEGER NOT NULL
+            );
             """
         )
+        count = conn.execute('SELECT COUNT(*) AS n FROM services').fetchone()['n']
+        if count == 0:
+            for item in DEFAULT_SERVICES:
+                conn.execute(
+                    """INSERT INTO services
+                       (id, name, short, char, tone, description, detail, points,
+                        reminder, price_text, sort, enabled, created_at, updated_at)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)""",
+                    (
+                        item['id'], item['name'], item['short'], item['char'], item['tone'],
+                        item['description'], item['detail'],
+                        json.dumps(item['points'], ensure_ascii=False),
+                        1 if item['reminder'] else 0, item['price_text'], item['sort'],
+                        now_ms(), now_ms()
+                    )
+                )
         conn.commit()
     finally:
         conn.close()
@@ -167,6 +233,179 @@ def base36(number):
     return result or '0'
 
 
+def row_to_service(row):
+    try:
+        points = json.loads(row['points'] or '[]')
+    except (TypeError, ValueError):
+        points = []
+    return {
+        'id': row['id'],
+        'key': row['id'],
+        'name': row['name'],
+        'short': row['short'],
+        'char': row['char'],
+        'tone': row['tone'],
+        'desc': row['description'],
+        'description': row['description'],
+        'detail': row['detail'],
+        'points': points,
+        'reminder': bool(row['reminder']),
+        'priceText': row['price_text'],
+        'price_text': row['price_text'],
+        'sort': row['sort'],
+        'enabled': bool(row['enabled'])
+    }
+
+
+def list_services(include_disabled=False):
+    conn = db_connect()
+    try:
+        sql = 'SELECT * FROM services'
+        if not include_disabled:
+            sql += ' WHERE enabled = 1'
+        sql += ' ORDER BY sort ASC, created_at ASC'
+        return [row_to_service(row) for row in conn.execute(sql).fetchall()]
+    finally:
+        conn.close()
+
+
+def get_service_row(service_id):
+    if not service_id:
+        return None
+    conn = db_connect()
+    try:
+        return conn.execute('SELECT * FROM services WHERE id = ?', (service_id,)).fetchone()
+    finally:
+        conn.close()
+
+
+def validate_service_payload(data, existing=None):
+    if existing is not None and not isinstance(existing, dict):
+        existing = dict(existing)
+    base = existing or {}
+    base_points = base.get('points', [])
+    if isinstance(base_points, str):
+        try:
+            base_points = json.loads(base_points)
+        except (TypeError, ValueError):
+            base_points = []
+    name = clean_string(data.get('name', base.get('name')), 20)
+    short = clean_string(data.get('short', base.get('short')), 6)
+    char = clean_string(data.get('char', base.get('char')), 2) or '服'
+    tone = clean_string(data.get('tone', base.get('tone')), 20) or 'slate'
+    description = clean_string(data.get('desc', data.get('description', base.get('description'))), 120)
+    detail = clean_string(data.get('detail', base.get('detail')), 600)
+    price_text = clean_string(data.get('priceText', data.get('price_text', base.get('price_text'))), 40)
+    points = data.get('points', base_points)
+    reminder = data.get('reminder', base.get('reminder', False))
+    enabled = data.get('enabled', base.get('enabled', True))
+    try:
+        sort = int(data.get('sort', base.get('sort', 0)))
+    except (TypeError, ValueError):
+        sort = 0
+
+    if len(name) < 2:
+        raise ApiError(400, '服务名称至少 2 个字')
+    if not short:
+        short = name[:2]
+    if tone not in SERVICE_TONES:
+        tone = 'slate'
+    if not isinstance(points, list):
+        points = []
+    points = [clean_string(item, 40) for item in points if clean_string(item, 40)][:10]
+    if not price_text:
+        price_text = '电话咨询'
+
+    return {
+        'name': name,
+        'short': short,
+        'char': char,
+        'tone': tone,
+        'description': description,
+        'detail': detail,
+        'points': points,
+        'reminder': 1 if reminder else 0,
+        'price_text': price_text,
+        'sort': sort,
+        'enabled': 1 if enabled else 0
+    }
+
+
+def create_service(data):
+    payload = validate_service_payload(data)
+    service_id = clean_string(data.get('key'), 32).lower()
+    if not service_id:
+        service_id = 'svc' + base36(now_ms())[-6].lower() + secrets.token_hex(2)
+    if not re.match(r'^[a-z][a-z0-9_-]{1,31}$', service_id):
+        raise ApiError(400, '服务标识只能使用小写字母、数字、- 和 _')
+    if get_service_row(service_id):
+        raise ApiError(400, '服务标识已存在，请换一个')
+    now = now_ms()
+    conn = db_connect()
+    try:
+        conn.execute(
+            """INSERT INTO services
+               (id, name, short, char, tone, description, detail, points,
+                reminder, price_text, sort, enabled, created_at, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (
+                service_id, payload['name'], payload['short'], payload['char'], payload['tone'],
+                payload['description'], payload['detail'],
+                json.dumps(payload['points'], ensure_ascii=False),
+                payload['reminder'], payload['price_text'], payload['sort'],
+                payload['enabled'], now, now
+            )
+        )
+        conn.commit()
+        row = conn.execute('SELECT * FROM services WHERE id = ?', (service_id,)).fetchone()
+        return row_to_service(row)
+    finally:
+        conn.close()
+
+
+def update_service(service_id, data):
+    row = get_service_row(service_id)
+    if not row:
+        raise ApiError(404, '服务不存在')
+    payload = validate_service_payload(data, row)
+    conn = db_connect()
+    try:
+        conn.execute(
+            """UPDATE services SET name = ?, short = ?, char = ?, tone = ?,
+               description = ?, detail = ?, points = ?, reminder = ?,
+               price_text = ?, sort = ?, enabled = ?, updated_at = ?
+               WHERE id = ?""",
+            (
+                payload['name'], payload['short'], payload['char'], payload['tone'],
+                payload['description'], payload['detail'],
+                json.dumps(payload['points'], ensure_ascii=False),
+                payload['reminder'], payload['price_text'], payload['sort'],
+                payload['enabled'], now_ms(), service_id
+            )
+        )
+        conn.commit()
+        updated = conn.execute('SELECT * FROM services WHERE id = ?', (service_id,)).fetchone()
+        return row_to_service(updated)
+    finally:
+        conn.close()
+
+
+def disable_service(service_id):
+    row = get_service_row(service_id)
+    if not row:
+        raise ApiError(404, '服务不存在')
+    conn = db_connect()
+    try:
+        conn.execute(
+            'UPDATE services SET enabled = 0, updated_at = ? WHERE id = ?',
+            (now_ms(), service_id)
+        )
+        conn.commit()
+    finally:
+        conn.close()
+    return {'id': service_id, 'enabled': False}
+
+
 def build_record(data, openid):
     record_type = valid_type(data.get('type'))
     customer_name = clean_string(data.get('customerName'), 20)
@@ -192,23 +431,24 @@ def build_record(data, openid):
 
     if record_type == 'service':
         requested_type = str(data.get('serviceType') or '')
-        service_type = requested_type if requested_type in SERVICE_NAMES else 'inspection'
-        pickup_mode = 'pickup' if data.get('pickupMode') == 'pickup' else 'shop'
+        service_row = get_service_row(requested_type)
+        if not service_row or not service_row['enabled']:
+            raise ApiError(400, '服务项目不存在，请刷新后重试')
         record.update({
-            'serviceType': service_type,
-            'serviceName': SERVICE_NAMES[service_type],
+            'serviceType': service_row['id'],
+            'serviceName': service_row['name'],
             'vehiclePlate': clean_string(data.get('vehiclePlate'), 12).upper(),
             'vehicleModel': clean_string(data.get('vehicleModel'), 30),
             'mileage': clean_string(data.get('mileage'), 10),
-            'pickupMode': pickup_mode,
-            'pickupModeText': '上门取车' if pickup_mode == 'pickup' else '到店服务',
+            'pickupMode': 'pickup',
+            'pickupModeText': '上门取车',
             'pickupAddress': clean_string(data.get('pickupAddress'), 100),
             'appointmentDate': clean_string(data.get('appointmentDate'), 10),
-            'reminderEnabled': bool(data.get('reminderEnabled'))
+            'reminderEnabled': bool(data.get('reminderEnabled') and service_row['reminder'])
         })
         if len(record['vehiclePlate']) < 5:
             raise ApiError(400, '请填写完整的车牌号')
-        if pickup_mode == 'pickup' and len(record['pickupAddress']) < 5:
+        if len(record['pickupAddress']) < 5:
             raise ApiError(400, '请填写取车地址')
         if not is_date(record['appointmentDate']):
             raise ApiError(400, '请选择预约日期')
@@ -662,7 +902,7 @@ def dispatch(environ, start_response):
     if method == 'OPTIONS':
         start_response('204 No Content', [
             ('Access-Control-Allow-Origin', '*'),
-            ('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,OPTIONS'),
+            ('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS'),
             ('Access-Control-Allow-Headers', 'Content-Type,Authorization,X-Admin-Pin'),
             ('Content-Length', '0')
         ])
@@ -702,6 +942,28 @@ def dispatch(environ, start_response):
         if not hmac.compare_digest(pin, str(ADMIN_PIN)):
             raise ApiError(403, '密码不正确')
         return ok(start_response, {'admin': True})
+
+    if path == '/api/services' and method == 'GET':
+        return ok(start_response, {'list': list_services()})
+
+    if path == '/api/admin/services' and method == 'GET':
+        require_admin(environ)
+        return ok(start_response, {'list': list_services(include_disabled=True)})
+
+    if path == '/api/admin/services' and method == 'POST':
+        require_admin(environ)
+        service = create_service(read_json(environ))
+        return ok(start_response, {'service': service})
+
+    match = re.match(r'^/api/admin/services/([^/]+)$', path)
+    if match and method in ('PUT', 'POST', 'PATCH'):
+        require_admin(environ)
+        service = update_service(unquote(match.group(1)), read_json(environ))
+        return ok(start_response, {'service': service})
+
+    if match and method == 'DELETE':
+        require_admin(environ)
+        return ok(start_response, {'service': disable_service(unquote(match.group(1)))})
 
     if path == '/api/records' and method == 'POST':
         openid = require_customer(environ)
