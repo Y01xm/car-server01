@@ -205,6 +205,12 @@
   border-top: 1rpx solid #f2eee8;
 }
 
+.service-foot--compact {
+  justify-content: flex-end;
+  margin-top: 8rpx;
+  padding-top: 12rpx;
+}
+
 .service-price {
   font-size: 21rpx;
   color: #b1a99f;

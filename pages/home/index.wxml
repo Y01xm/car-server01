@@ -60,7 +60,7 @@
     <view class="section-head">
       <view>
         <text class="section-title">两大板块</text>
-        <text class="section-sub">用品选购 · 养车服务</text>
+        <text class="section-sub">用品选购 · 车辆服务</text>
       </view>
     </view>
 
@@ -84,7 +84,7 @@
           <text class="module-arrow module-arrow--light">↗</text>
         </view>
         <text class="module-title module-title--light">汽车服务</text>
-        <text class="module-desc module-desc--light">年检 · 上牌 · 维保 · 买卖 · 报废</text>
+        <text class="module-desc module-desc--light">车辆全周期服务</text>
         <view class="module-foot module-foot--light">
           <text>立即预约</text>
           <text class="module-count module-count--light">{{stats.service || 0}} 次服务</text>
@@ -94,8 +94,8 @@
 
     <view class="section-head">
       <view>
-        <text class="section-title">服务项目</text>
-        <text class="section-sub">按年提醒，不让爱车错过时间</text>
+        <text class="section-title">十大服务</text>
+        <text class="section-sub">车辆全周期服务</text>
       </view>
       <text class="section-more" bindtap="goServices">全部 ›</text>
     </view>

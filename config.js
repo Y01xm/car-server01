@@ -12,7 +12,7 @@ module.exports = {
     shortName: '春来',
     slogan: '立足机关、服务机关',
     motto: '您的满意、我的目标',
-    subSlogan: '年检 · 上牌过户 · 维保 · 买卖 · 报废，一站式省心服务',
+    subSlogan: '车辆全周期服务，一站式省心',
     contact: '王春来',
     phone: '13905168282',
     landline: '606670',

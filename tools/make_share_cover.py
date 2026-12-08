@@ -70,7 +70,7 @@ d.text((68, 252), "立足机关、服务机关", font=font(30), fill=(210, 179, 
 d.line([(68, 320), (732, 320)], fill=(255, 255, 255, 36), width=1)
 
 # service tags
-tags = ["年检代办", "上牌过户", "车辆维保", "车辆买卖", "车辆报废"]
+tags = ["车辆年检", "车辆维保", "车辆买卖", "车辆上牌", "车辆过户"]
 x = 68
 for tag in tags:
     f = font(24)
@@ -82,7 +82,7 @@ for tag in tags:
 
 # reminder line
 d.text((68, 452), "您的满意、我的目标", font=font(30, True), fill=(244, 228, 212))
-d.text((68, 496), "年检、上牌过户、维保、买卖、报废，一站式服务", font=font(20), fill=(156, 148, 138))
+d.text((68, 496), "车辆全周期服务 · 10 项", font=font(20), fill=(156, 148, 138))
 
 # footer phone
 d.line([(68, 552), (732, 552)], fill=(255, 255, 255, 30), width=1)

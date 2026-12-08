@@ -9,7 +9,7 @@
         <text class="profile-phone" wx:if="{{phoneMask}}">{{phoneMask}}</text>
         <text class="profile-phone" wx:else>预约后自动记住联系方式</text>
       </view>
-      <view class="profile-badge">车主</view>
+      <view class="profile-badge">单位</view>
     </view>
 
     <view class="profile-stats">
@@ -45,7 +45,7 @@
     <view class="quick-card" bindtap="goServices" hover-class="quick-card--hover">
       <view class="quick-icon tone-blue">养</view>
       <text class="quick-title">预约服务</text>
-      <text class="quick-desc">年检 / 维保</text>
+      <text class="quick-desc">车辆全周期</text>
     </view>
     <view class="quick-card" bindtap="callShop" hover-class="quick-card--hover">
       <view class="quick-icon tone-purple">电</view>
@@ -92,7 +92,7 @@
     <text class="brand-eyebrow">SINCE 2026 · CHUNLAI</text>
     <text class="brand-title">{{brand.name}}</text>
     <text class="brand-slogan">{{brand.slogan}}</text>
-    <text class="brand-desc">年检、维保、买卖、报废，一辆车的事，一次说清。服务完成后按年提醒，做您身边长期的用车管家。</text>
+    <text class="brand-desc">车辆全周期服务，年检、维保、买卖、上牌、过户、保险、报废、租赁、代驾、送车，一次说清。</text>
     <view class="brand-contact" bindtap="callShop">
       <view>
         <text class="brand-contact-phone">{{brand.phone}}</text>

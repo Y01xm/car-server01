@@ -9,7 +9,7 @@
     <text class="hero-desc">{{brand.subSlogan}}</text>
     <view class="hero-stats">
       <view class="hero-stat">
-        <text class="hero-stat-num">5</text>
+        <text class="hero-stat-num">10</text>
         <text class="hero-stat-label">项核心服务</text>
       </view>
       <view class="hero-stat-line"></view>
@@ -44,12 +44,7 @@
           <text class="service-name">{{item.name}}</text>
           <text class="service-badge" wx:if="{{item.reminder}}">年度提醒</text>
         </view>
-        <text class="service-desc">{{item.desc}}</text>
-        <view class="service-points">
-          <text class="service-point" wx:for="{{item.points}}" wx:for-item="point" wx:key="*this">{{point}}</text>
-        </view>
-        <view class="service-foot">
-          <text class="service-price">{{item.priceText}}</text>
+        <view class="service-foot service-foot--compact">
           <view class="service-cta">预约 <text class="service-cta-arrow">→</text></view>
         </view>
       </view>
