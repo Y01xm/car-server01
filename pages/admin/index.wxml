@@ -55,6 +55,8 @@
     <view class="admin-hero-actions">
       <text bindtap="goServicesAdmin">服务管理</text>
       <text class="admin-hero-line">|</text>
+      <text bindtap="goProductsAdmin">用品管理</text>
+      <text class="admin-hero-line">|</text>
       <text bindtap="copyData">复制全部数据</text>
       <text class="admin-hero-line">|</text>
       <text bindtap="logout">退出登录</text>

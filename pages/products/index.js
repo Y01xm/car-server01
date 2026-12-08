@@ -1,5 +1,6 @@
 const { PRODUCTS, CATEGORIES } = require('../../data/products')
 const config = require('../../config')
+const api = require('../../utils/api')
 
 Page({
   data: {
@@ -15,6 +16,15 @@ Page({
       this.setData({ activeCategory: options.category })
       this.applyFilter()
     }
+  },
+
+  onShow() {
+    api.getCatalog()
+      .then(() => {
+        this.setData({ categories: CATEGORIES.slice(), total: PRODUCTS.length })
+        this.applyFilter()
+      })
+      .catch((error) => console.error(error))
   },
 
   onCategoryTap(event) {

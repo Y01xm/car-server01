@@ -1,0 +1,58 @@
+@import "../admin-services/index.wxss";
+
+.category-card {
+  margin-top: 20rpx;
+  padding: 24rpx;
+  border-radius: 24rpx;
+  background: #ffffff;
+}
+
+.category-add {
+  display: flex;
+  align-items: center;
+  margin-top: 14rpx;
+}
+
+.category-add .edit-input {
+  flex: 1;
+  height: 72rpx;
+}
+
+.category-add-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 110rpx;
+  height: 72rpx;
+  margin-left: 12rpx;
+  border-radius: 14rpx;
+  background: #20252c;
+  color: #ffffff;
+  font-size: 23rpx;
+}
+
+.category-row {
+  margin-top: 12rpx;
+}
+
+.category-input {
+  width: 100%;
+  height: 70rpx;
+  padding: 0 18rpx;
+  border-radius: 12rpx;
+  background: #f8f5f0;
+  font-size: 24rpx;
+  color: #2a2e34;
+}
+
+.category-save {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 72rpx;
+  margin-top: 16rpx;
+  border-radius: 14rpx;
+  background: #f7e9de;
+  color: #a65a3b;
+  font-size: 23rpx;
+}

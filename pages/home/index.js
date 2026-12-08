@@ -35,7 +35,11 @@ Page({
   async loadData() {
     try {
       const services = await api.listServices()
-      this.setData({ services: services })
+      const catalog = await api.getCatalog()
+      this.setData({
+        services: services,
+        featuredProducts: catalog.products.slice(0, 2)
+      })
       const records = await api.listMyRecords()
       const summary = api.summarize(records)
       const reminders = api.dueReminders(records)

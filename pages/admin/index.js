@@ -46,11 +46,84 @@ Page({
       modeText: api.isServer() ? '服务器模式 · 客户提交实时同步' : (api.isCloudMode() ? '云端模式 · 客户提交实时同步' : '本地演示模式 · 数据仅保存在本机')
     })
 
+    if (wx.createInnerAudioContext) {
+      this.noticeAudio = wx.createInnerAudioContext()
+      this.noticeAudio.src = '/assets/order-notice.wav'
+      this.noticeAudio.volume = 1
+      this.noticeAudio.obeyMuteSwitch = false
+    }
+
     const session = api.getAdminSession()
     if (session) {
       this.setData({ authed: true, pin: session.pin })
       this.loadRecords()
+      this.startPolling()
     }
+  },
+
+  onShow() {
+    if (this.data.authed) this.startPolling()
+  },
+
+  onHide() {
+    this.stopPolling()
+  },
+
+  onUnload() {
+    this.stopPolling()
+    if (this.noticeAudio) {
+      this.noticeAudio.destroy()
+      this.noticeAudio = null
+    }
+  },
+
+  startPolling() {
+    if (this.pollTimer || !this.data.pin) return
+    this.pollTimer = setInterval(() => this.checkNewOrders(), 10000)
+  },
+
+  stopPolling() {
+    if (this.pollTimer) {
+      clearInterval(this.pollTimer)
+      this.pollTimer = null
+    }
+  },
+
+  async checkNewOrders() {
+    if (!this.data.authed || this.checking) return
+    this.checking = true
+    try {
+      const list = await api.adminList(this.data.pin)
+      const pending = list.filter((item) => item.status === 'pending').map((item) => item.id)
+      if (!this.knownPending) {
+        this.knownPending = pending
+        this.checking = false
+        return
+      }
+      const newOnes = pending.filter((id) => this.knownPending.indexOf(id) < 0)
+      this.knownPending = pending
+      if (newOnes.length) {
+        this.playNotice()
+        this.applyRecords(list)
+        wx.showToast({ title: '有新订单', icon: 'none' })
+      }
+    } catch (error) {
+      console.error(error)
+    } finally {
+      this.checking = false
+    }
+  },
+
+  playNotice() {
+    if (this.noticeAudio) {
+      try {
+        this.noticeAudio.stop()
+        this.noticeAudio.play()
+      } catch (error) {
+        console.error(error)
+      }
+    }
+    if (wx.vibrateShort) wx.vibrateShort({ type: 'heavy' })
   },
 
   onPullDownRefresh() {
@@ -77,6 +150,7 @@ Page({
       api.setAdminSession(pin)
       this.setData({ authed: true, loginLoading: false })
       this.applyRecords(records)
+      this.startPolling()
     } catch (error) {
       this.setData({ loginLoading: false })
       wx.showToast({ title: error.message || '密码不正确', icon: 'none' })
@@ -143,6 +217,9 @@ Page({
       },
       loading: false
     })
+    if (!this.knownPending) {
+      this.knownPending = enriched.filter((item) => item.status === 'pending').map((item) => item.id)
+    }
     this.applyTab()
   },
 
@@ -290,12 +367,17 @@ Page({
   },
 
   logout() {
+    this.stopPolling()
     api.clearAdminSession()
     this.setData({ authed: false, pin: '', records: [], currentList: [] })
   },
 
   goServicesAdmin() {
     wx.navigateTo({ url: '/pages/admin-services/index' })
+  },
+
+  goProductsAdmin() {
+    wx.navigateTo({ url: '/pages/admin-products/index' })
   },
 
   goHome() {

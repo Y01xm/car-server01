@@ -1,6 +1,7 @@
 const config = require('../config')
 const dateUtil = require('./date')
 const { SERVICES, setServices } = require('../data/services')
+const productData = require('../data/products')
 
 const STORAGE_RECORDS = 'cls_records_v1'
 const STORAGE_PROFILE = 'cls_profile_v1'
@@ -10,6 +11,8 @@ const STORAGE_TOKEN = 'cls_server_token_v1'
 let loginPromise = null
 let servicesCache = null
 let servicesCacheAt = 0
+let catalogCache = null
+let catalogCacheAt = 0
 
 function isServer() {
   return !!(config.apiBaseUrl && wx.request)
@@ -244,6 +247,55 @@ function clearServicesCache() {
   servicesCacheAt = 0
 }
 
+async function getCatalog(force) {
+  if (!force && catalogCache && Date.now() - catalogCacheAt < 5 * 60 * 1000) {
+    return catalogCache
+  }
+  if (isServer()) {
+    try {
+      const data = await serverRequest('/api/catalog', { auth: false })
+      if (data && Array.isArray(data.products)) {
+        productData.setCatalog(data.categories || [], data.products)
+        catalogCache = {
+          categories: (data.categories || []).filter((item) => item.enabled !== false),
+          products: data.products.filter((item) => item.enabled !== false)
+        }
+        catalogCacheAt = Date.now()
+        return catalogCache
+      }
+    } catch (error) {
+      console.warn('[catalog] fallback to local data', error)
+    }
+  }
+  catalogCache = {
+    categories: productData.CATEGORIES.slice().filter((item) => item !== '全部'),
+    products: productData.PRODUCTS.slice()
+  }
+  catalogCacheAt = Date.now()
+  return catalogCache
+}
+
+async function adminGetCatalog(pin) {
+  const data = await serverRequest('/api/admin/catalog', {
+    auth: false,
+    header: { 'X-Admin-Pin': String(pin || '') }
+  })
+  return data
+}
+
+async function adminSaveCatalog(catalog, pin) {
+  const data = await serverRequest('/api/admin/catalog', {
+    method: 'PUT',
+    auth: false,
+    header: { 'X-Admin-Pin': String(pin || '') },
+    data: catalog
+  })
+  catalogCache = null
+  catalogCacheAt = 0
+  productData.setCatalog(data.categories || [], data.products || [])
+  return data
+}
+
 async function adminListServices(pin) {
   if (!isServer()) {
     return SERVICES.map((item, index) => Object.assign({}, item, {
@@ -461,6 +513,9 @@ module.exports = {
   isCloudMode,
   getModeLabel,
   listServices,
+  getCatalog,
+  adminGetCatalog,
+  adminSaveCatalog,
   adminListServices,
   createService,
   updateService,

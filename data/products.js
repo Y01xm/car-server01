@@ -137,8 +137,37 @@ function getProduct(id) {
   return PRODUCTS.find((item) => item.id === id) || null
 }
 
+function setCatalog(categories, products) {
+  const categoryNames = (categories || []).filter((item) => item.enabled !== false).map((item) => item.name)
+  CATEGORIES.splice(0, CATEGORIES.length, '全部')
+  categoryNames.forEach((name) => {
+    if (name && CATEGORIES.indexOf(name) < 0) CATEGORIES.push(name)
+  })
+  if (Array.isArray(products)) {
+    PRODUCTS.splice(0, PRODUCTS.length)
+    products.forEach((item) => {
+      PRODUCTS.push({
+        id: item.id,
+        name: item.name,
+        cat: item.category || item.cat,
+        categoryId: item.categoryId,
+        spec: item.spec,
+        price: Number(item.price || 0),
+        unit: item.unit || '件',
+        char: item.char || '用',
+        tone: item.tone || 'slate',
+        tag: item.tag || '',
+        desc: item.desc || '',
+        points: Array.isArray(item.points) ? item.points : []
+      })
+    })
+  }
+  return { categories: CATEGORIES, products: PRODUCTS }
+}
+
 module.exports = {
   PRODUCTS,
   CATEGORIES,
-  getProduct
+  getProduct,
+  setCatalog
 }

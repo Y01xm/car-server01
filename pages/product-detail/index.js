@@ -1,5 +1,6 @@
 const { getProduct } = require('../../data/products')
 const config = require('../../config')
+const api = require('../../utils/api')
 
 Page({
   data: {
@@ -7,7 +8,8 @@ Page({
     brand: config.brand
   },
 
-  onLoad(options) {
+  async onLoad(options) {
+    await api.getCatalog().catch(() => null)
     const product = getProduct(options && options.id)
     if (!product) {
       wx.showToast({ title: '商品不存在', icon: 'none' })

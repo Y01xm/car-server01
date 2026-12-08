@@ -1,0 +1,97 @@
+<view class="manage-page">
+  <view class="manage-hero">
+    <text class="manage-eyebrow">PRODUCT MANAGER</text>
+    <text class="manage-title">用品管理</text>
+    <text class="manage-desc">新增、编辑、停用用品；分类可新增和改名</text>
+    <view class="manage-head-actions">
+      <text bindtap="openAdd">＋ 新增用品</text>
+      <text class="manage-line">|</text>
+      <text bindtap="goBack">返回工作台</text>
+    </view>
+  </view>
+
+  <view class="edit-card" wx:if="{{formVisible}}">
+    <view class="edit-head">
+      <text class="edit-title">{{editingId ? '编辑用品' : '新增用品'}}</text>
+      <text class="edit-close" bindtap="closeForm">×</text>
+    </view>
+    <view class="edit-grid">
+      <view class="edit-field edit-field--full">
+        <text class="edit-label">商品名称 *</text>
+        <input class="edit-input" value="{{form.name}}" data-field="name" bindinput="onInput" maxlength="60" placeholder="如：全合成机油 5W-30" />
+      </view>
+      <view class="edit-field">
+        <text class="edit-label">分类</text>
+        <picker range="{{categories}}" range-key="name" value="{{form.categoryIndex}}" bindchange="onCategory">
+          <view class="edit-input">{{categories[form.categoryIndex].name || '请选择'}}</view>
+        </picker>
+      </view>
+      <view class="edit-field">
+        <text class="edit-label">参考价（元）</text>
+        <input class="edit-input" value="{{form.price}}" type="number" data-field="price" bindinput="onInput" />
+      </view>
+      <view class="edit-field">
+        <text class="edit-label">规格</text>
+        <input class="edit-input" value="{{form.spec}}" data-field="spec" bindinput="onInput" placeholder="如：4L / SN 级" />
+      </view>
+      <view class="edit-field">
+        <text class="edit-label">单位</text>
+        <input class="edit-input" value="{{form.unit}}" data-field="unit" bindinput="onInput" maxlength="6" />
+      </view>
+      <view class="edit-field">
+        <text class="edit-label">图标字</text>
+        <input class="edit-input" value="{{form.char}}" data-field="char" bindinput="onInput" maxlength="2" />
+      </view>
+      <view class="edit-field">
+        <text class="edit-label">排序</text>
+        <input class="edit-input" value="{{form.sort}}" type="number" data-field="sort" bindinput="onInput" />
+      </view>
+      <view class="edit-field edit-field--full">
+        <text class="edit-label">标签</text>
+        <input class="edit-input" value="{{form.tag}}" data-field="tag" bindinput="onInput" placeholder="如：热卖 / 保养必备" maxlength="10" />
+      </view>
+      <view class="edit-field edit-field--full">
+        <text class="edit-label">简介</text>
+        <textarea class="edit-textarea" value="{{form.desc}}" data-field="desc" bindinput="onInput" maxlength="200" auto-height></textarea>
+      </view>
+    </view>
+    <view class="switch-row">
+      <text class="switch-title">启用</text>
+      <switch checked="{{form.enabled}}" color="#D95D39" data-field="enabled" bindchange="onSwitch" />
+    </view>
+    <view class="edit-actions">
+      <view class="edit-cancel" bindtap="closeForm">取消</view>
+      <button class="edit-save" bindtap="saveProduct" loading="{{saving}}">保存</button>
+    </view>
+  </view>
+
+  <view class="manage-list" wx:if="{{products.length}}">
+    <view class="manage-item" wx:for="{{products}}" wx:key="id">
+      <view class="manage-icon tone-{{item.tone}}">{{item.char}}</view>
+      <view class="manage-copy">
+        <view class="manage-name-row">
+          <text class="manage-name">{{item.name}}</text>
+          <text class="manage-badge" wx:if="{{!item.enabled}}">已停用</text>
+        </view>
+        <text class="manage-sub">¥{{item.price}} / {{item.unit}} · 排序 {{item.sort}}</text>
+        <text class="manage-state">{{item.spec}}</text>
+      </view>
+      <view class="manage-actions">
+        <text class="manage-edit" data-id="{{item.id}}" bindtap="openEdit">编辑</text>
+        <text class="manage-delete" data-id="{{item.id}}" bindtap="deleteProduct">删除</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="category-card">
+    <text class="edit-title">用品分类</text>
+    <view class="category-add">
+      <input class="edit-input" value="{{newCategory}}" placeholder="新增分类名称" bindinput="onNewCategory" />
+      <view class="category-add-btn" bindtap="addCategory">添加</view>
+    </view>
+    <view class="category-row" wx:for="{{categories}}" wx:key="id">
+      <input class="category-input" value="{{item.name}}" data-id="{{item.id}}" bindinput="onCategoryName" />
+    </view>
+    <view class="category-save" bindtap="saveCategories">保存分类修改</view>
+  </view>
+</view>

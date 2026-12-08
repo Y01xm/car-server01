@@ -11,7 +11,8 @@
     "pages/records/index",
     "pages/reminders/index",
     "pages/admin/index",
-    "pages/admin-services/index"
+    "pages/admin-services/index",
+    "pages/admin-products/index"
   ],
   "window": {
     "navigationBarBackgroundColor": "#171C23",
