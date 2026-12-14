@@ -98,5 +98,23 @@ Page({
     } finally {
       this.setData({ submitting: false })
     }
+  },
+
+  onShareAppMessage() {
+    const product = this.data.product
+    return {
+      title: product ? `${product.name}｜春来汽车服务` : '春来汽车服务',
+      path: product ? `/pages/product-detail/index?id=${product.id}` : '/pages/products/index',
+      imageUrl: '/assets/share-cover.png'
+    }
+  },
+
+  onShareTimeline() {
+    const product = this.data.product
+    return {
+      title: product ? `${product.name}｜春来汽车服务` : '春来汽车服务',
+      query: product ? `id=${product.id}` : '',
+      imageUrl: '/assets/share-cover.png'
+    }
   }
 })

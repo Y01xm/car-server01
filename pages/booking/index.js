@@ -154,5 +154,23 @@ Page({
     } finally {
       this.setData({ submitting: false })
     }
+  },
+
+  onShareAppMessage() {
+    const service = this.data.service
+    return {
+      title: `春来汽车服务｜${service.name}预约`,
+      path: `/pages/booking/index?type=${this.data.serviceType}`,
+      imageUrl: '/assets/share-cover.png'
+    }
+  },
+
+  onShareTimeline() {
+    const service = this.data.service
+    return {
+      title: `春来汽车服务｜${service.name}预约`,
+      query: `type=${this.data.serviceType}`,
+      imageUrl: '/assets/share-cover.png'
+    }
   }
 })

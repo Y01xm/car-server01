@@ -73,8 +73,16 @@ Page({
 
   onShareAppMessage() {
     return {
-      title: '春来汽车服务｜年检 · 维保 · 买卖 · 报废',
+      title: '春来汽车服务｜立足机关、服务机关',
       path: '/pages/home/index',
+      imageUrl: '/assets/share-cover.png'
+    }
+  },
+
+  onShareTimeline() {
+    return {
+      title: '春来汽车服务｜立足机关、服务机关',
+      query: '',
       imageUrl: '/assets/share-cover.png'
     }
   }

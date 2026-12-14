@@ -68,5 +68,13 @@ Page({
       path: '/pages/products/index',
       imageUrl: '/assets/share-cover.png'
     }
+  },
+
+  onShareTimeline() {
+    return {
+      title: '春来汽车服务｜门店严选汽车用品',
+      query: '',
+      imageUrl: '/assets/share-cover.png'
+    }
   }
 })

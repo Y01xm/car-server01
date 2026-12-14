@@ -24,6 +24,22 @@ Page({
     this.loadData()
   },
 
+  onShareAppMessage() {
+    return {
+      title: '春来汽车服务｜车辆全周期服务',
+      path: '/pages/home/index',
+      imageUrl: '/assets/share-cover.png'
+    }
+  },
+
+  onShareTimeline() {
+    return {
+      title: '春来汽车服务｜车辆全周期服务',
+      query: '',
+      imageUrl: '/assets/share-cover.png'
+    }
+  },
+
   async loadData() {
     try {
       await api.listServices().catch(() => null)

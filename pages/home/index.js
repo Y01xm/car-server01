@@ -113,7 +113,7 @@ Page({
 
   onShareAppMessage() {
     return {
-      title: '春来汽车服务｜年检 · 维保 · 买卖 · 报废',
+      title: '春来汽车服务｜立足机关、服务机关',
       path: '/pages/home/index?scene=share',
       imageUrl: '/assets/share-cover.png'
     }
@@ -121,8 +121,9 @@ Page({
 
   onShareTimeline() {
     return {
-      title: '春来汽车服务｜立志与车主，服务共荣',
-      query: 'scene=timeline'
+      title: '春来汽车服务｜立足机关、服务机关',
+      query: 'scene=timeline',
+      imageUrl: '/assets/share-cover.png'
     }
   }
 })

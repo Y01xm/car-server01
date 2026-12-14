@@ -59,8 +59,16 @@ Page({
 
   onShareAppMessage() {
     return {
-      title: '春来汽车服务｜年检 · 维保 · 买卖 · 报废',
+      title: '春来汽车服务｜车辆全周期服务',
       path: '/pages/home/index',
+      imageUrl: '/assets/share-cover.png'
+    }
+  },
+
+  onShareTimeline() {
+    return {
+      title: '春来汽车服务｜车辆全周期服务',
+      query: '',
       imageUrl: '/assets/share-cover.png'
     }
   }

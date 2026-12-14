@@ -49,8 +49,16 @@ Page({
 
   onShareAppMessage() {
     return {
-      title: '春来汽车服务｜年检 · 上牌过户 · 维保 · 买卖 · 报废',
+      title: '春来汽车服务｜10 项车辆服务',
       path: '/pages/services/index',
+      imageUrl: '/assets/share-cover.png'
+    }
+  },
+
+  onShareTimeline() {
+    return {
+      title: '春来汽车服务｜10 项车辆服务',
+      query: '',
       imageUrl: '/assets/share-cover.png'
     }
   }
