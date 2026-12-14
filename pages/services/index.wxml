@@ -4,7 +4,7 @@
     <text class="hero-eyebrow">FULL SERVICE</text>
     <view class="hero-heading">
       <text class="hero-title">开车您的事，</text>
-      <text class="hero-title hero-title--accent">剩下我的事。</text>
+      <text class="hero-title hero-title--accent">剩下的交给我。</text>
     </view>
     <text class="hero-desc">{{brand.subSlogan}}</text>
     <view class="hero-stats">
@@ -28,7 +28,7 @@
   <view class="section-head">
     <view>
       <text class="section-title">选择服务</text>
-      <text class="section-sub">剩下的交给我</text>
+      <text class="section-sub">点一下，剩下的交给我们</text>
     </view>
     <text class="section-more" bindtap="callShop">电话咨询 ›</text>
   </view>

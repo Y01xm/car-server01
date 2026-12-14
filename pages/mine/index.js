@@ -9,7 +9,7 @@ Page({
     phoneMask: '',
     stats: { service: 0, product: 0, reminders: 0, due: 0 },
     modeLabel: '本地演示模式',
-    version: '1.2.1'
+    version: '1.2.2'
   },
 
   onShow() {
