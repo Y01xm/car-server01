@@ -156,9 +156,9 @@
     <view class="contact-card">
       <view class="contact-copy">
         <text class="contact-eyebrow">CONTACT</text>
-        <text class="contact-title">用车问题，直接联系王师傅</text>
+        <text class="contact-title">用车问题，直接联系王春来</text>
         <text class="contact-phone">{{brand.contact}} · {{brand.phone}}</text>
-        <text class="contact-landline">座机 {{brand.landline}} · {{brand.addressTip}}</text>
+        <text class="contact-landline">机关短号 {{brand.landline}} · {{brand.addressTip}}</text>
       </view>
       <view class="contact-actions">
         <view class="contact-btn contact-btn--solid" bindtap="callShop" hover-class="btn-hover">拨打电话</view>

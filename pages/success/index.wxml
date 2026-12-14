@@ -88,6 +88,6 @@
   </view>
 
   <view class="success-call" bindtap="callShop">
-    <text>有疑问？联系王师傅 {{brand.phone}}</text>
+    <text>有疑问？联系王春来 {{brand.phone}}</text>
   </view>
 </view>

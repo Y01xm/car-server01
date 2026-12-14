@@ -28,7 +28,7 @@
   <view class="section-head">
     <view>
       <text class="section-title">选择服务</text>
-      <text class="section-sub">点一下，剩下的交给我们</text>
+      <text class="section-sub">剩下的交给我</text>
     </view>
     <text class="section-more" bindtap="callShop">电话咨询 ›</text>
   </view>
@@ -101,7 +101,7 @@
   <view class="service-contact">
     <view>
       <text class="service-contact-title">不确定做哪项？</text>
-      <text class="service-contact-desc">直接打电话，说清车型和问题，王师傅帮您判断</text>
+      <text class="service-contact-desc">直接打电话，说清车型和问题，王春来帮您判断</text>
     </view>
     <view class="service-contact-btn" bindtap="callShop">打电话</view>
   </view>

@@ -50,7 +50,7 @@
     <view class="quick-card" bindtap="callShop" hover-class="quick-card--hover">
       <view class="quick-icon tone-purple">电</view>
       <text class="quick-title">联系门店</text>
-      <text class="quick-desc">王师傅</text>
+      <text class="quick-desc">王春来</text>
     </view>
   </view>
 
@@ -96,7 +96,7 @@
     <view class="brand-contact" bindtap="callShop">
       <view>
         <text class="brand-contact-phone">{{brand.phone}}</text>
-        <text class="brand-contact-landline">座机 {{brand.landline}}</text>
+        <text class="brand-contact-landline">机关短号 {{brand.landline}}</text>
       </view>
       <text class="brand-contact-arrow">拨打 →</text>
     </view>

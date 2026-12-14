@@ -15,7 +15,7 @@ module.exports = {
     subSlogan: '车辆全周期服务，一站式省心',
     contact: '王春来',
     phone: '13905168282',
-    landline: '606670',
+    landline: '606670', // 机关短号
     hours: '营业时间请电话确认',
     addressTip: '支持上门取车，到店地址请电话确认',
     servicePromise: '一次登记，长期守护'
