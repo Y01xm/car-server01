@@ -13,12 +13,13 @@ import os
 import re
 import secrets
 import sqlite3
+import threading
 import time
 from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, quote, unquote, urlparse
 from urllib.request import Request, urlopen
 
-APP_VERSION = '1.2.0'
+APP_VERSION = '1.2.2'
 
 APP_ID = os.environ.get('WX_APPID', '').strip()
 APP_SECRET = os.environ.get('WX_SECRET', '').strip()
@@ -29,6 +30,7 @@ ALLOW_DEV_LOGIN = os.environ.get('ALLOW_DEV_LOGIN', '0') == '1'
 SUBSCRIBE_TEMPLATE_ID = os.environ.get('SUBSCRIBE_TEMPLATE_ID', '').strip()
 MINIPROGRAM_STATE = os.environ.get('MINIPROGRAM_STATE', 'formal').strip()
 CRON_TOKEN = os.environ.get('CRON_TOKEN', '').strip()
+WECOM_WEBHOOK_URL = os.environ.get('WECOM_WEBHOOK_URL', '').strip()
 
 _token_cache = {'token': '', 'expires_at': 0}
 
@@ -679,6 +681,71 @@ def insert_record(record):
     return record
 
 
+def wecom_content(record):
+    lines = ['【春来汽车服务】新订单']
+    if record.get('type') == 'service':
+        lines.extend([
+            '类型：服务预约',
+            '服务：' + str(record.get('serviceName') or ''),
+            '客户：' + str(record.get('customerName') or ''),
+            '手机：' + str(record.get('phone') or ''),
+            '车牌：' + str(record.get('vehiclePlate') or ''),
+            '车型：' + str(record.get('vehicleModel') or ''),
+            '预约日期：' + str(record.get('appointmentDate') or ''),
+            '取车地址：' + str(record.get('pickupAddress') or ''),
+        ])
+    else:
+        lines.extend([
+            '类型：用品留货',
+            '商品：' + str(record.get('productName') or '') + ' × ' + str(record.get('qty') or 1),
+            '规格：' + str(record.get('productSpec') or ''),
+            '金额：¥' + str(record.get('amount') or 0),
+            '客户：' + str(record.get('customerName') or ''),
+            '手机：' + str(record.get('phone') or ''),
+            '方式：' + str(record.get('pickupModeText') or ''),
+            '地址：' + str(record.get('address') or ''),
+        ])
+    remark = str(record.get('remark') or '').strip()
+    if remark:
+        lines.append('备注：' + remark)
+    lines.append('订单号：' + str(record.get('id') or ''))
+    return '\n'.join(lines)
+
+
+def notify_wecom(record):
+    if not WECOM_WEBHOOK_URL:
+        return
+    try:
+        payload = json.dumps({
+            'msgtype': 'text',
+            'text': {'content': wecom_content(record)}
+        }, ensure_ascii=False).encode('utf-8')
+        request = Request(
+            WECOM_WEBHOOK_URL,
+            data=payload,
+            headers={'Content-Type': 'application/json; charset=utf-8'},
+            method='POST'
+        )
+        with urlopen(request, timeout=4) as response:
+            body = response.read().decode('utf-8', 'replace')
+        try:
+            result = json.loads(body)
+        except ValueError:
+            result = {}
+        if result.get('errcode') not in (None, 0):
+            log.warning('wecom notify failed: %s', body[:300])
+    except Exception as error:
+        log.warning('wecom notify error: %s', error)
+
+
+def notify_wecom_async(record):
+    if not WECOM_WEBHOOK_URL:
+        return
+    thread = threading.Thread(target=notify_wecom, args=(record,))
+    thread.daemon = True
+    thread.start()
+
+
 def row_to_record(row):
     try:
         record = json.loads(row['payload'])
@@ -1156,6 +1223,7 @@ def dispatch(environ, start_response):
             raise ApiError(429, '提交太频繁，请稍后再试')
         record = build_record(body, openid)
         insert_record(record)
+        notify_wecom_async(record)
         record.pop('ownerOpenid', None)
         return ok(start_response, {'record': record})
 
