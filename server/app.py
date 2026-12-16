@@ -19,7 +19,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, quote, unquote, urlparse
 from urllib.request import Request, urlopen
 
-APP_VERSION = '1.2.2'
+APP_VERSION = '1.2.3'
 
 APP_ID = os.environ.get('WX_APPID', '').strip()
 APP_SECRET = os.environ.get('WX_SECRET', '').strip()
